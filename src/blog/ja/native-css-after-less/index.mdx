@@ -1,0 +1,97 @@
+---
+title: "もうLESSいらないかも。177箇所のブレークポイントを生CSSで管理した"
+description: "個人サイトからLESSを外して半年。ネスト、半透明のテーマ色、最後まで残ったブレークポイントの共通化を、いまのCSSでどう書くか。"
+date: 2026-12-11
+draft: false
+tags: ["CSS", "Web"]
+cover: "./cover.png"
+---
+
+このサイトからLESSを外したのは2026年6月。半年くらい生のCSSで書いていたら、ネストも色もとくに困らなかった。地味に気になっていたのは、画面幅が変わるたびに出てくる `@media (width < 1024px)` だった。
+
+数えてみたら、幅を指定したメディアクエリは **32ファイルに177箇所**。しきい値は全部で7種類。1024pxを変えたいだけなのに、検索結果を眺めて「これは同じ用途の1024pxだっけ？」と考えることになる。
+
+以前の記事では、ブレークポイントの変数管理を生CSSの課題に挙げた。今回は、そこから何が変わったかという話。 [私がTailwind(とReact)が嫌いな理由](/ja/blog/tailwind-react-styling-issues/) · [生のCSS変数で値を管理するときのTips](https://zenn.dev/psephopaiktes/scraps/496efc26afdb73)
+
+## ネストと半透明のためにLESSを入れることは減った
+
+ホバーや子要素のスタイルをコンポーネントの近くに置く、という普段使いなら、CSSネストでほぼ困らない。
+
+```css
+.card {
+  padding: 16px;
+
+  &:hover {
+    background: var(--card-hover);
+  }
+
+  & > h2 {
+    margin: 0;
+  }
+}
+```
+
+Sassで使う `&__title` のようなクラス名の連結は、CSSネストではできない。既存コードを移すときは、`.card__title` を独立したセレクタとして書く。 [MDNのCSSネストの解説](https://developer.mozilla.org/docs/Web/CSS/Guides/Nesting/Using)
+
+半透明のテーマ色には、以前のサイトで `rgb(@theme / 0.25)` のようなLESS変数を使っていた。いまは `#ffbb00` をそのままトークンに置いて、使う側でアルファ値を指定できる。
+
+```css
+:root {
+  --theme: #ffbb00;
+  --card-hover: rgb(from var(--theme) r g b / 0.16);
+}
+
+:root[data-theme="dark"] {
+  --theme: #ffe077;
+}
+```
+
+テーマを切り替えると、派生したホバー色もブラウザが計算し直す。カードごとに `--theme` を上書きする場合は、`--card-hover` の定義も `.card` に置く。`:root` に置いたままだと、カードにはルートで計算済みの色が継承される。2色を混ぜたいときは `color-mix(in oklab, var(--theme), white 20%)` も使える。 [MDNのカスタムプロパティ](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) · [MDNの相対色構文](https://developer.mozilla.org/docs/Web/CSS/Guides/Colors/Using_relative_colors) · [MDNのcolor-mix()](https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/color-mix)
+
+## 残っていた177箇所は、幅の判定結果を使い回す
+
+`@media (width >= var(--bp-lg))` はいまも使えない。そこで、幅を比較する `@media` を1箇所に集めて、**条件が成立したかどうかをカスタムプロパティに入れる**。あとは各コンポーネントでスタイルクエリを使ってその値を読む。やり方のきっかけは、しぐれづきの2023年の記事。 [CSSのみでsassのmixnのようにメディアクエリを管理する](https://shigurezuki.jp/articles/css-only-is-management-of-media-query/)
+
+このサイトの実装から、1024pxの条件だけ抜き出すとこうなる。
+
+```css
+:root {
+  --bp-lg: false;
+
+  @media (width >= 1024px) {
+    --bp-lg: true;
+  }
+}
+
+body {
+  container-name: viewport;
+}
+
+.navigation {
+  display: flex;
+
+  @container viewport style(--bp-lg: false) {
+    /* 1024px未満 */
+    flex-direction: column;
+  }
+
+  @container viewport style(--bp-lg: true) {
+    /* 1024px以上 */
+    flex-direction: row;
+  }
+}
+```
+
+1023pxでは `false`、1024pxぴったりで `true`。ここでの `false` と `true` は、スタイルクエリで照合するカスタムプロパティの値。`style(--bp-lg)` と省略すると `false` の値でも条件にマッチするので、値まで書く。
+
+`viewport` は `body` に付けた名前。名前を指定しておけば、途中にカード自身のサイズを判定するコンテナがあっても、画面幅の条件は `body` までさかのぼって読める。Safariでは文書ルートの `html` をクエリコンテナとして使えないので、フラグを `:root` で定義し、継承した値を `body` から読むようにした。コンテナクエリでコンテナ自身のスタイルは切り替えられないため、`body` の文字サイズは同じメディアクエリで更新する別のカスタムプロパティを使っている。 [MDNのスタイルクエリ](https://developer.mozilla.org/docs/Web/CSS/Guides/Containment/Container_size_and_style_queries) · [WebKitの文書ルートに関する報告](https://bugs.webkit.org/show_bug.cgi?id=271040)
+
+7つのしきい値それぞれで、直前・一致・直後の計21幅をChromiumで比較した。ナビゲーションや共通レイアウトなど、確認した箇所は移行前と同じタイミングで切り替わった。 [hira.pageの実装と検証記録](https://github.com/psephopaiktes/hira.page/pull/7)
+
+## どこまで生CSSに寄せるか
+
+2026年12月時点のMDNの互換性データでは、カスタムプロパティを読むスタイルクエリは **Chrome 111、Safari 18、Firefox 151** から。サイズを読むコンテナクエリとは対応状況が違う。このサイトでは新しいブラウザを対象にしているけど、古いFirefoxも対象の案件なら幅条件は従来の `@media` のままにする。 [MDNのコンテナクエリ互換性データ](https://github.com/mdn/browser-compat-data/blob/main/css/at-rules/container.json)
+
+将来の候補には、メディアクエリ自体に名前を付ける `@custom-media` もある。MDNのデータではFirefoxが設定フラグ付きで、ChromeとSafariは未対応。値を返すCSSの `@function` も出てきたけど、Firefoxではまだ使えない。Sassのmixinやループで大量のルールを生成しているプロジェクトなら、いまもビルド時に展開する理由はある。 [@custom-mediaの互換性データ](https://github.com/mdn/browser-compat-data/blob/main/css/at-rules/custom-media.json) · [@functionの互換性データ](https://github.com/mdn/browser-compat-data/blob/main/css/at-rules/function.json)
+
+自分の場合、LESSが欲しかった理由はネストと色とブレークポイントだった。次に小さいサイトを作るときも、まず `.css` で書き始めると思う。必要になった段階で道具を足すくらいが、いまはちょうどいい。
