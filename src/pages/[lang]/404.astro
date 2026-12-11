@@ -91,7 +91,7 @@ export const getStaticPaths = () => getLocaleParams(import.meta.url);
 
     img {
       width: 480px;
-      @media (width < 640px) {
+      @container viewport style(--bp-sm: false) {
         width: 280px;
       }
     }
@@ -102,7 +102,7 @@ export const getStaticPaths = () => getLocaleParams(import.meta.url);
       font-weight: 800;
       letter-spacing: 0.1em;
       color: var(--color-theme);
-      @media (width < 640px) {
+      @container viewport style(--bp-sm: false) {
         font-size: 40px;
         letter-spacing: 0.05em;
       }
@@ -114,7 +114,7 @@ export const getStaticPaths = () => getLocaleParams(import.meta.url);
     text-align: center;
     font-size: 24px;
     color: var(--color-label);
-    @media (width < 640px) {
+    @container viewport style(--bp-sm: false) {
       font-size: 20px;
     }
   }
@@ -137,7 +137,7 @@ export const getStaticPaths = () => getLocaleParams(import.meta.url);
     a {
       text-decoration: underline;
     }
-    @media (width < 640px) {
+    @container viewport style(--bp-sm: false) {
       gap: 12px;
     }
   }

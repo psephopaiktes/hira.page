@@ -100,7 +100,7 @@ const t = useTranslations(locale);
     transition: var(--transition);
     background: var(--color-theme);
     color: #000;
-    @media (width < 640px) {
+    @container viewport style(--bp-sm: false) {
       display: none;
     }
 

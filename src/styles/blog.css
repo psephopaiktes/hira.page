@@ -1,6 +1,6 @@
 body {
   font-size: 17px;
-  @media (width < 768px) {
+  @container viewport style(--bp-md: false) {
     font-size: 15px;
   }
 }
@@ -396,7 +396,7 @@ h1 {
     will-change: transform;
     text-decoration: none;
     background: var(--color-base);
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       grid-template-columns: 100px auto 1fr;
     }
     &:hover {
@@ -413,7 +413,7 @@ h1 {
       aspect-ratio: 4 / 3;
       border-right: 1px solid rgb(from var(--color-main) r g b / 0.1);
       border-radius: 0;
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         width: 100px;
         aspect-ratio: 1;
       }
@@ -431,7 +431,7 @@ h1 {
       margin: 16px 16px 0px;
       color: rgb(from var(--color-main) r g b / 0.8);
       font-weight: 600;
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         -webkit-line-clamp: 2;
       }
     }
