@@ -145,146 +145,123 @@ export const getStaticPaths = () => getLocaleParams(import.meta.url);
     <p>
       <BudouX
         text={t({
-          ja: "制作料金は人日単価5万円〜からお見積もりします。例はあくまで目安ですので、作業内容の複雑さや納期により調整いたします。期間を決めて委任契約での対応も可能です。",
-          en: "The production fee is estimated from 50,000 yen per day. The examples are just a guideline, and will be adjusted based on the complexity of the work and the delivery date. It is also possible to handle it with a delegation contract for a fixed period.",
+          ja: "制作料金は人日単価4万円〜からお見積もりします。例はあくまで目安ですので、作業内容の複雑さや納期により調整いたします。期間を決めて委任契約での対応も可能です。",
+          en: "The production fee is estimated from 40,000 yen per day. The examples are just a guideline, and will be adjusted based on the complexity of the work and the delivery date. It is also possible to handle it with a delegation contract for a fixed period.",
           "zh-cn":
-            "制作费用从每天50,000日元起估算。示例仅供参考，并将根据工作的复杂性和交货日期进行调整。也可以通过固定期限的委托合同来处理。",
+            "制作费用从每天40,000日元起估算。示例仅供参考，并将根据工作的复杂性和交货日期进行调整。也可以通过固定期限的委托合同来处理。",
         })}
       />
     </p>
     <p>
-      {
-        t({
-          ja: (
-            <>
-              過去の実績は <a href={`/${locale}/works`}>WORKS</a>{" "}
-              ページからご確認ください。
-            </>
-          ),
-          en: (
-            <>
-              Please check my past projects on the
-              <a href={`/${locale}/works`}>WORKS</a>
-              page.
-            </>
-          ),
-          "zh-cn": (
-            <>
-              请在 <a href={`/${locale}/works`}>作品</a>{" "}
-              页面上查看我过去的项目。
-            </>
-          ),
-        })
-      }
+      {t({
+        ja: (
+          <>
+            過去の実績は <a href={`/${locale}/works`}>WORKS</a>{" "}
+            ページからご確認ください。
+          </>
+        ),
+        en: (
+          <>
+            Please check my past projects on the
+            <a href={`/${locale}/works`}>WORKS</a>
+            page.
+          </>
+        ),
+        "zh-cn": (
+          <>
+            请在 <a href={`/${locale}/works`}>作品</a> 页面上查看我过去的项目。
+          </>
+        ),
+      })}
     </p>
 
     <h2>
-      {
-        t({
-          ja: "得意なこと",
-          en: "What I'm Good At",
-          "zh-cn": "我擅长的",
-        })
-      }
+      {t({
+        ja: "得意なこと",
+        en: "What I'm Good At",
+        "zh-cn": "我擅长的",
+      })}
     </h2>
     <ul>
       <li>
-        {
-          t({
-            ja: "ランディングページのデザイン〜コーディング〜公開まで",
-            en: "Landing page design to coding to publication",
-            "zh-cn": "从登录页面设计到编码到发布",
-          })
-        }
+        {t({
+          ja: "ランディングページのデザイン〜コーディング〜公開まで",
+          en: "Landing page design to coding to publication",
+          "zh-cn": "从登录页面设计到编码到发布",
+        })}
       </li>
       <li>
-        {
-          t({
-            ja: "CMSによるコーポレート/ブログ/メディアサイト等の作成・公開",
-            en: "Creating and publishing corporate sites, blogs, and media sites using CMS",
-            "zh-cn": "使用CMS创建和发布公司网站、博客和媒体网站",
-          })
-        }
+        {t({
+          ja: "CMSによるコーポレート/ブログ/メディアサイト等の作成・公開",
+          en: "Creating and publishing corporate sites, blogs, and media sites using CMS",
+          "zh-cn": "使用CMS创建和发布公司网站、博客和媒体网站",
+        })}
       </li>
       <li>
-        {
-          t({
-            ja: "モバイルアプリケーションのUIデザイン・設計",
-            en: "Mobile application UI design and planning",
-            "zh-cn": "移动应用程序UI设计和规划",
-          })
-        }
+        {t({
+          ja: "モバイルアプリケーションのUIデザイン・設計",
+          en: "Mobile application UI design and planning",
+          "zh-cn": "移动应用程序UI设计和规划",
+        })}
       </li>
       <li>
-        {
-          t({
-            ja: "ロゴ・名刺などのデザイン制作",
-            en: "Logo and business card design",
-            "zh-cn": "徽标和名片设计",
-          })
-        }
+        {t({
+          ja: "ロゴ・名刺などのデザイン制作",
+          en: "Logo and business card design",
+          "zh-cn": "徽标和名片设计",
+        })}
       </li>
       <li>
-        {
-          t({
-            ja: "上記制作で必要になる、簡易的な画像・動画・ライティング素材などの作成",
-            en: "Creating simple images, videos, and writing materials needed for the above work",
-            "zh-cn": "为上述工作创建所需的简单图像、视频和书写材料",
-          })
-        }
+        {t({
+          ja: "上記制作で必要になる、簡易的な画像・動画・ライティング素材などの作成",
+          en: "Creating simple images, videos, and writing materials needed for the above work",
+          "zh-cn": "为上述工作创建所需的简单图像、视频和书写材料",
+        })}
       </li>
     </ul>
 
     <h2>
-      {
-        t({
-          ja: "苦手なこと",
-          en: "What I'm Not Good At",
-          "zh-cn": "我不擅长的",
-        })
-      }
+      {t({
+        ja: "苦手なこと",
+        en: "What I'm Not Good At",
+        "zh-cn": "我不擅长的",
+      })}
     </h2>
     <ul>
       <li>
-        {
-          t({
-            ja: "アーティスティックな写真・イラスト・アイキャッチ画像などの作成",
-            en: "Creating artistic photos, illustrations, and eye-catching images",
-            "zh-cn": "创建艺术照片、插图和引人注目的图像",
-          })
-        }
+        {t({
+          ja: "アーティスティックな写真・イラスト・アイキャッチ画像などの作成",
+          en: "Creating artistic photos, illustrations, and eye-catching images",
+          "zh-cn": "创建艺术照片、插图和引人注目的图像",
+        })}
       </li>
       <li>
-        {
-          t({
-            ja: "プロモーションムービーなどの長尺の動画制作",
-            en: "Long-form video production such as promotional videos",
-            "zh-cn": "长格式视频制作，如宣传视频",
-          })
-        }
+        {t({
+          ja: "プロモーションムービーなどの長尺の動画制作",
+          en: "Long-form video production such as promotional videos",
+          "zh-cn": "长格式视频制作，如宣传视频",
+        })}
       </li>
       <li>
-        {
-          t({
-            ja: "サーバーサイドのシステム構築や、複雑なWebシステム・ECサイト等の作成",
-            en: "Server-side system development, complex web systems, e-commerce sites, etc.",
-            "zh-cn": "服务器端系统开发、复杂网络系统、电子商务网站等",
-          })
-        }
+        {t({
+          ja: "サーバーサイドのシステム構築や、複雑なWebシステム・ECサイト等の作成",
+          en: "Server-side system development, complex web systems, e-commerce sites, etc.",
+          "zh-cn": "服务器端系统开发、复杂网络系统、电子商务网站等",
+        })}
       </li>
     </ul>
 
     <h2>
-      {
-        t({
-          ja: "料金例",
-          en: "Pricing Examples",
-          "zh-cn": "定价示例",
-        })
-      }
+      {t({
+        ja: "料金例",
+        en: "Pricing Examples",
+        "zh-cn": "定价示例",
+      })}
     </h2>
     <ol>
-      {priceList.map((item) => <ListItem {...item} />)}
+      {priceList.map((item) => (
+        <ListItem {...item} />
+      ))}
     </ol>
 
     <SquircleButton
@@ -294,21 +271,17 @@ export const getStaticPaths = () => getLocaleParams(import.meta.url);
       class="contactBtn"
     >
       <svg-icon src="/img/icon/contact.svg" class="u-iconInText">
-        {
-          t({
-            ja: "メールアイコン",
-            en: "Email icon",
-            "zh-cn": "电子邮件图标",
-          })
-        }
+        {t({
+          ja: "メールアイコン",
+          en: "Email icon",
+          "zh-cn": "电子邮件图标",
+        })}
       </svg-icon>
-      {
-        t({
-          ja: "ご依頼・お問い合わせ",
-          en: "Request or Inquiry",
-          "zh-cn": "请求或查询",
-        })
-      }
+      {t({
+        ja: "ご依頼・お問い合わせ",
+        en: "Request or Inquiry",
+        "zh-cn": "请求或查询",
+      })}
     </SquircleButton>
   </div>
 </Base>

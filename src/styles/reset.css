@@ -15,9 +15,12 @@
   text-autospace: normal;
   text-spacing-trim: trim-start;
   font-smoothing: antialiased;
-  hanging-punctuation: allow-end;
-  /* word-break: auto-phrase */
+  word-break: normal;
   line-break: strict;
+  hanging-punctuation: last allow-end;
+  &:lang(en) {
+    hanging-punctuation: first allow-end last;
+  }
 }
 
 body,
@@ -42,11 +45,8 @@ body {
   min-height: 100vh;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  /* text-wrap: balance; */
+:where(h1, h2, h3, h4, h5, h6) {
+  text-wrap: balance;
 }
 
 a {

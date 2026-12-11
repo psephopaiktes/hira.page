@@ -46,6 +46,7 @@ body {
     font-family: var(--font-alibaba-sc), sans-serif;
   }
   font-family: var(--font-alibaba), sans-serif;
+  text-autospace: normal;
   line-height: 1.7;
   font-weight: 500;
   font-size: 16px;
