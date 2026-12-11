@@ -83,7 +83,7 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
     background: #999;
     position: relative;
     font-family: var(--font-futura), sans-serif;
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       height: 240px;
       margin: 0;
       border-radius: 0;
@@ -102,7 +102,7 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
       &:first-child {
         opacity: 0.6;
       }
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         object-position: 50% center;
       }
     }
@@ -111,7 +111,7 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
       z-index: 1;
       margin-block: auto;
       color: #fff;
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         margin-block: 8px;
       }
     }
@@ -121,10 +121,10 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
       font-size: 48px;
       text-shadow: 0 0 32px rgb(0 0 0 / 0.4);
 
-      @media (width < 640px) {
+      @container viewport style(--bp-sm: false) {
         text-align: left;
       }
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         font-size: 32px;
       }
       p:nth-child(2) {
@@ -142,10 +142,10 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
       gap: 16px;
       margin-block-start: 32px;
       justify-content: center;
-      @media (width < 640px) {
+      @container viewport style(--bp-sm: false) {
         justify-content: start;
       }
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         gap: 20px;
         :global(a) {
           opacity: 1;
@@ -164,12 +164,12 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
       filter: drop-shadow(0 0 16px rgb(255 255 255 / 0.2));
       animation: slidein 0.4s ease-out;
 
-      @media (width < 640px) {
+      @container viewport style(--bp-sm: false) {
         height: 120px;
         bottom: -26px;
         right: 4px;
       }
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         height: 96px;
         bottom: -20px;
         right: 0;

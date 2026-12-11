@@ -7,7 +7,7 @@
 
 - **Framework**: Astro 5.x (SSG)
 - **Content**: MDX with Content Collections
-- **Styling**: LESS (breakpoint management) + CSS variables
+- **Styling**: ネイティブ CSS（コンテナースタイルクエリ・カスタムプロパティ）
 - **Linting**: Biome
 - **Deployment**: Cloudflare Pages (wrangler.toml)
 - **Node**: >=20
@@ -76,7 +76,7 @@ src/
 │   ├── _template/   # 新規記事のテンプレート
 │   ├── blog/        # ブログ記事
 │   └── works/       # 実績記事
-├── styles/          # グローバルスタイル (LESS)
+├── styles/          # グローバルスタイル (CSS)
 ├── assets/          # 静的アセット
 └── consts.ts        # サイト定数 (SITE_TITLE, SITE_DESCRIPTION等)
 ```
@@ -93,21 +93,7 @@ import { SITE_TITLE } from "@/consts";
 
 ### スタイリング
 
-**LESS使用ルール** (from `src/styles/README.md`):
-- 基本は生CSSを使用
-- Breakpoint管理とカラー透明度にLESSを活用
-
-**メディアクエリ**:
-```less
-@media (width < @xs) {
-  display: none;
-}
-```
-
-**カラー (透明度)**:
-```less
-color: rgb(@theme / 0.5);
-```
+ネイティブ CSS を使用する。画面幅の条件は `src/styles/breakpoints.css` に定義したフラグを `@container viewport style(...)` で参照する。カラーの透明度には Relative Color Syntax を使用する。具体例は `src/styles/README.md` を参照。
 
 ### Biome設定 (biome.jsonc)
 

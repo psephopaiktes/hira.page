@@ -75,13 +75,13 @@ const { Content } = await render(post);
     margin: 64px 64px 0;
     width: calc(100% - 128px);
     background: var(--color-placeholder);
-    @media (width < 1280px) {
+    @container viewport style(--bp-xl: false) {
       margin: 0;
       width: 100%;
       border-radius: 24px 24px 0 0;
       border-width: 0 0 1px;
     }
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       border-radius: 0;
     }
   }
@@ -90,10 +90,10 @@ const { Content } = await render(post);
     h1 {
       margin-block-start: 32px;
       font-size: 2em;
-      @media (width < 1024px) {
+      @container viewport style(--bp-lg: false) {
         margin-block-start: 24px;
       }
-      @media (width < 640px) {
+      @container viewport style(--bp-sm: false) {
         margin-block-start: 20px;
       }
     }
@@ -126,10 +126,10 @@ const { Content } = await render(post);
   .content,
   .content :global(h2) {
     margin-block-start: 48px;
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       margin-block-start: 32px;
     }
-    @media (width < 640px) {
+    @container viewport style(--bp-sm: false) {
       margin-block-start: 24px;
     }
   }

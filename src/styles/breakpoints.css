@@ -1,0 +1,38 @@
+:root {
+  --bp-2xs: false;
+  --bp-xs: false;
+  --bp-sm: false;
+  --bp-md: false;
+  --bp-lg: false;
+  --bp-xl: false;
+  --bp-2xl: false;
+  --body-font-size: 14px;
+
+  @media (width >= 360px) {
+    --bp-2xs: true;
+  }
+  @media (width >= 480px) {
+    --bp-xs: true;
+  }
+  @media (width >= 640px) {
+    --bp-sm: true;
+  }
+  @media (width >= 768px) {
+    --bp-md: true;
+    --body-font-size: 16px;
+  }
+  @media (width >= 1024px) {
+    --bp-lg: true;
+  }
+  @media (width >= 1280px) {
+    --bp-xl: true;
+  }
+  @media (width >= 1536px) {
+    --bp-2xl: true;
+  }
+}
+
+/* Safari cannot use the document element as a query container. */
+body {
+  container-name: viewport;
+}

@@ -2,17 +2,19 @@
 
 ネイティブCSSのみを使用する（プリプロセッサなし）。ネスト・カスタムプロパティ・Relative Color Syntax を活用する。
 
-## メディアクエリ
+## ブレークポイント
 
-ブレークポイントは変数管理せず直値で記述する。
+画面幅のしきい値は `breakpoints.css` に定義する。各フラグはしきい値未満で `false`、しきい値以上で `true` になる。
 
 ```css
-@media (width < 480px) {
-  display: none;
+.example {
+  @container viewport style(--bp-xs: false) {
+    display: none;
+  }
 }
 ```
 
-参考値: 2xs=360px / xs=480px / sm=640px / md=768px / lg=1024px / xl=1280px / 2xl=1536px
+`viewport` は `body` に付けたコンテナ名。`body` が `:root` からフラグを継承するので、途中に別のコンテナがあっても画面幅のフラグを参照できる。`body` 自身のフォントサイズは `breakpoints.css` の `--body-font-size` を使う。`prefers-color-scheme` などの環境設定には `@media` を使う。
 
 ## カラー
 

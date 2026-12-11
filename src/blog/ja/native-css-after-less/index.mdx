@@ -1,0 +1,119 @@
+---
+title: "生CSS、ここまで来た。新しいサイトにSassはもう入れない"
+description: "個人サイトからLESSを外して半年。ネストや配色に加えて、置き場所で変わるカードやCSSの上書き順まで、いまの生CSSならどう書けるか。"
+date: 2026-12-11
+draft: false
+tags: ["CSS", "Web"]
+cover: "./cover.png"
+---
+
+今年の6月、このサイトからLESSを外した。半年たったけど、戻していない。次に小さいサイトを作るときも、最初に作るスタイルシートはたぶん `style.css` だ。
+
+前は、色を何度も書きたくない、ホバーのスタイルはボタンの近くに置きたい、というだけでSassやLESSを入れていた。そこはもうCSSで普通に書ける。最近いちばん面白いのは、同じカードが**置かれた場所の幅やテーマに合わせて、自分で見た目を変えられる**ことだ。ブログのカードをひとつ書くつもりで考えると、いまのCSSの便利さがよく分かる。
+
+## カードのことは、カードの中に書ける
+
+ホバーとキーボードフォーカスを同じ場所で扱う。カードの中の見出しだけ余白を詰める。Sassでネストが欲しかったのは、だいたいこういうときだった。
+
+```css
+.card {
+  padding: 1rem;
+
+  &:is(:hover, :focus-within) {
+    box-shadow: 0 0 0 2px var(--accent, #7047b6);
+  }
+
+  & h2 {
+    margin-block: 0;
+  }
+}
+```
+
+いまはこのまま `.css` に書ける。古い `.scss` を移すときは、`&__title` のようにクラス名をつなげている箇所だけひと手間いる。私は `.card__title` をその名前で書く。コードを検索するときにも見つけやすい。 [MDNのCSSネストの解説](https://developer.mozilla.org/docs/Web/CSS/Guides/Nesting/Using)
+
+## テーマ色を1つ変えたら、薄い色もついてくる
+
+前のサイトでは、半透明の色を `rgb(@theme / 0.25)` のようにLESS変数で書いていた。いまのCSSなら `--accent` に好きな色を入れて、カード側でその色を薄くできる。
+
+```css
+:root {
+  --accent: #7047b6;
+}
+
+[data-theme="warm"] {
+  --accent: #b34626;
+}
+
+.card {
+  --card-tint: rgb(from var(--accent) r g b / 16%);
+  background-color: var(--card-tint);
+}
+```
+
+たとえば特集欄の親要素にだけ `data-theme="warm"` を付けると、その中のカードだけが暖色になる。カードは共通のまま、色もHEXひとつで管理できる。ブログのカテゴリごとに色を変えるときにも使えそう。
+
+派生色の `--card-tint` を `.card` に置いたのには理由がある。`:root` に置くとルートで計算された色が継承されるので、途中で `--accent` を差し替えても薄い色は変わらない。薄い色を**使う場所で作る**と、親から来たテーマ色を拾える。配色を2色から選ぶだけなら、`color-scheme: light dark` と `light-dark(#fff, #222)` の組み合わせも手軽。 [生のCSS変数で値を管理するときのTips](https://zenn.dev/psephopaiktes/scraps/496efc26afdb73) · [MDNのカスタムプロパティ](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) · [MDNの相対色構文](https://developer.mozilla.org/docs/Web/CSS/Guides/Colors/Using_relative_colors) · [MDNのlight-dark()](https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/light-dark)
+
+## サイドバーに置くだけで、カードが縦並びになる
+
+ウィンドウが広くても、サイドバーに置いたカードは狭い。逆にウィンドウがそこまで広くなくても、本文に1枚だけ置いたカードには余裕がある。ウィンドウの幅で両方を面倒見ようとすると、置き場所ごとに「このカードは小さい版」と指定したくなってくる。
+
+サイズコンテナクエリなら、カードの外枠に割り当てられた幅を使える。このブログの一覧カードも、使える幅が230px以下のときだけ説明文を1行にしている。たとえば、画像付きのカードを余裕のある場所でだけ横並びにしたいなら、こう書ける。
+
+```css
+.card-frame {
+  container: card-frame / inline-size;
+}
+
+.card {
+  display: grid;
+  gap: 1rem;
+
+  & > img {
+    display: block;
+    max-inline-size: 100%;
+  }
+}
+
+@container card-frame (width >= 28rem) {
+  .card:has(> img) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+```
+
+`.card-frame` の中に `.card` を置き、画像とテキストのまとまりをその直下に並べる。枠が28rem以上で、画像がある場合だけ2列。狭い場所では1列のまま。カードを別のページに持っていくたびに、横並び用のクラスを渡す必要がない。コンポーネントを書くとき、こういう細かい判断をCSSに任せられるのがかなり好きだ。 [MDNのコンテナクエリ](https://developer.mozilla.org/docs/Web/CSS/Guides/Containment/Container_size_and_style_queries) · [MDNの:has()](https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:has)
+
+## 上書きの順番にも名前を付けられる
+
+コンポーネントが増えてくると、今度は「この指定、どこで上書きされてるんだっけ」が気になる。カスケードレイヤーの `@layer` を使うと、いつものスタイルとコンポーネント固有のスタイルの優先順を、先頭で決めておける。
+
+```css
+@layer reset, base, components;
+
+@layer base {
+  article.card {
+    border-radius: 0;
+  }
+}
+
+@layer components {
+  .card {
+    border-radius: 0.75rem;
+  }
+}
+```
+
+通常の宣言なら、この例では `components` の角丸が効く。`article.card` の方が詳細度は高いけれど、レイヤーの優先順が先に効くから。既存のCSSに足すなら、レイヤーの外にある通常の宣言が、レイヤー内より優先される点は覚えておきたい。 [MDNの@layer](https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@layer)
+
+## このサイトで、最後に残ったひと手間
+
+前に書いた記事では、ブレークポイントをまとめづらいのが生CSSの不満だった。いまも `@media (width >= var(--bp-lg))` は書けない。このサイトでは `@media` で幅を判定し、その結果を `--bp-lg` に入れて、子孫の `@container viewport style(--bp-lg: true)` から参照する。これで177箇所に散っていた7種類のしきい値を1ファイルにまとめられた。 [私がTailwind(とReact)が嫌いな理由](/ja/blog/tailwind-react-styling-issues/) · [しぐれづきの記事](https://shigurezuki.jp/articles/css-only-is-management-of-media-query/) · [移行したPR](https://github.com/psephopaiktes/hira.page/pull/7)
+
+このスタイルクエリは、さっきのサイズクエリよりブラウザ対応が新しい。2026年12月時点のMDNのデータでは、カスタムプロパティを読むスタイルクエリはChrome 111、Safari 18、Firefox 151から。Safariでは文書ルートをクエリコンテナにできないため、このサイトでは `body` に名前を付けている。対象ブラウザが広い案件では、幅の判定は普通の `@media` で書くと思う。 [MDNのブラウザ互換性データ](https://github.com/mdn/browser-compat-data/blob/main/css/at-rules/container.json)
+
+## 次のサイトは、まず .css で書く
+
+Sassのループで何十個ものユーティリティを生成しているなら、ビルド時に展開できるのは今も便利だ。既存サイトでその仕組みがうまく回っているなら、そのまま使えばいい。メディア条件に名前を付ける `@custom-media` や、CSSの `@mixin` も気になっているけど、2026年12月時点では主要ブラウザをまたいで普通に使える段階には来ていない。 [@custom-mediaの互換性データ](https://github.com/mdn/browser-compat-data/blob/main/css/at-rules/custom-media.json) · [@mixinの互換性データ](https://github.com/mdn/browser-compat-data/blob/main/css/at-rules/mixin.json)
+
+私が新しいサイトで最初にやるのは、ボタンに色を付けて、狭いところでカードを縦に並べることだ。同じルールを何十個も生成したくなったら、そのときSassを考えればいい。次のサイトも、まず `style.css` を作る。
