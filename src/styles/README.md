@@ -14,7 +14,7 @@
 }
 ```
 
-`viewport` は `body` に付けたコンテナ名。`body` が `:root` からフラグを継承するので、途中に別のコンテナがあっても画面幅のフラグを参照できる。`body` 自身のフォントサイズは `breakpoints.css` の `--body-font-size` を使う。`prefers-color-scheme` などの環境設定には `@media` を使う。
+`viewport` は `body` に付けたコンテナ名。`body` が `:root` からフラグを継承するので、途中に別のコンテナがあっても画面幅のフラグを参照できる。`body` 自身に適用する画面幅条件は `@media` を使う。共通のフォントサイズは `breakpoints.css` の `--body-font-size` で定義する。`prefers-color-scheme` などの環境設定には `@media` を使う。
 
 ## カラー
 

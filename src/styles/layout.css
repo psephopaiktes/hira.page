@@ -2,14 +2,14 @@
   display: flex;
   justify-content: center;
   gap: 2vw;
-  @container viewport style(--bp-lg: false) {
+  @media (width < 1024px) {
     padding: 0 8px;
     justify-content: start;
     align-items: center;
     flex-direction: column;
     gap: 0;
   }
-  @container viewport style(--bp-xs: false) {
+  @media (width < 480px) {
     padding: 0;
   }
 }
