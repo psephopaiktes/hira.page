@@ -16,16 +16,16 @@
 
 `viewport` は `body` に付けたコンテナ名。`body` が `:root` からフラグを継承するので、途中に別のコンテナがあっても画面幅のフラグを参照できる。
 
-`body` 自身に適用するスタイルでは、`var()` と `--when-*-up` を使う。しきい値未満ではフラグが無効値になり、しきい値以上では空の値に変わる。レイアウトや文字サイズの値は、それぞれのスタイルファイルで定義する。
+`@container` で切り替えられるのはコンテナの子孫。ページのレイアウトは `body` の直下にある `.l-body` に指定する。`body` 自身の文字サイズは `--when-md-up` と `var()` で切り替える。
 
 ```css
-.l-body {
-  --body-direction-lg: var(--when-lg-up) row;
-  flex-direction: var(--body-direction-lg, column);
+body {
+  --body-font-size-md: var(--when-md-up) 16px;
+  font-size: var(--body-font-size-md, 14px);
 }
 ```
 
-`lg` 未満では `column`、`lg` 以上では `row` が適用される。`prefers-color-scheme` などの環境設定には `@media` を使う。
+`md` 未満のフラグは無効値なので `14px`、`md` 以上のフラグは空の値なので `16px` が適用される。`prefers-color-scheme` などの環境設定には `@media` を使う。
 
 ## カラー
 

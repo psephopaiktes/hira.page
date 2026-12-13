@@ -7,17 +7,14 @@
   --bp-xl: false;
   --bp-2xl: false;
 
-  /* Invalid below the breakpoint, an empty value at or above it. */
-  --when-xs-up: initial;
+  /* Font-size switch for the viewport container itself. */
   --when-md-up: initial;
-  --when-lg-up: initial;
 
   @media (width >= 360px) {
     --bp-2xs: true;
   }
   @media (width >= 480px) {
     --bp-xs: true;
-    --when-xs-up: ;
   }
   @media (width >= 640px) {
     --bp-sm: true;
@@ -28,7 +25,6 @@
   }
   @media (width >= 1024px) {
     --bp-lg: true;
-    --when-lg-up: ;
   }
   @media (width >= 1280px) {
     --bp-xl: true;

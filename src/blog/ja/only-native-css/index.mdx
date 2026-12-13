@@ -152,6 +152,7 @@ body {
 
 細かい注意点として、Safariでは`:root`をクエリコンテナとして使えないため、`body` に `viewport` という名前を付けています。
 
+コンテナクエリが効くのはコンテナの子孫なので、`body` 自身のスタイルには使えません。このサイトでは、ページ全体のレイアウトを `body` の中に置いた `.l-body` に指定しています。`body` 自身の文字サイズは、同じしきい値で更新した変数を `var()` で参照して切り替えています。
 
 - 参考記事: [CSSのみでsassのmixnのようにメディアクエリを管理する - しぐれづき](https://shigurezuki.jp/articles/css-only-is-management-of-media-query/)
 - このブログの現在のbreakpoint.css: [GitHub](https://github.com/psephopaiktes/hira.page/blob/main/src/styles/breakpoints.css)
