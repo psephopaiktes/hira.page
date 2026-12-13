@@ -1,8 +1,5 @@
 body {
-  font-size: 17px;
-  @media (width < 768px) {
-    font-size: 15px;
-  }
+  font-size: var(--blog-body-font-size);
 }
 
 h1 {

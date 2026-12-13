@@ -1,17 +1,10 @@
 .l-body {
   display: flex;
-  justify-content: center;
-  gap: 2vw;
-  @media (width < 1024px) {
-    padding: 0 8px;
-    justify-content: start;
-    align-items: center;
-    flex-direction: column;
-    gap: 0;
-  }
-  @media (width < 480px) {
-    padding: 0;
-  }
+  padding: var(--body-layout-padding);
+  flex-direction: var(--body-layout-direction);
+  justify-content: var(--body-layout-justify);
+  align-items: var(--body-layout-align);
+  gap: var(--body-layout-gap);
 }
 
 .l-nav {

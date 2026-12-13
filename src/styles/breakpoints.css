@@ -6,13 +6,21 @@
   --bp-lg: false;
   --bp-xl: false;
   --bp-2xl: false;
+
   --body-font-size: 14px;
+  --blog-body-font-size: 15px;
+  --body-layout-padding: 0;
+  --body-layout-direction: column;
+  --body-layout-justify: start;
+  --body-layout-align: center;
+  --body-layout-gap: 0;
 
   @media (width >= 360px) {
     --bp-2xs: true;
   }
   @media (width >= 480px) {
     --bp-xs: true;
+    --body-layout-padding: 0 8px;
   }
   @media (width >= 640px) {
     --bp-sm: true;
@@ -20,9 +28,15 @@
   @media (width >= 768px) {
     --bp-md: true;
     --body-font-size: 16px;
+    --blog-body-font-size: 17px;
   }
   @media (width >= 1024px) {
     --bp-lg: true;
+    --body-layout-padding: 0;
+    --body-layout-direction: row;
+    --body-layout-justify: center;
+    --body-layout-align: normal;
+    --body-layout-gap: 2vw;
   }
   @media (width >= 1280px) {
     --bp-xl: true;
