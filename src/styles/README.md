@@ -16,7 +16,16 @@
 
 `viewport` は `body` に付けたコンテナ名。`body` が `:root` からフラグを継承するので、途中に別のコンテナがあっても画面幅のフラグを参照できる。
 
-`body` 自身のレイアウトやフォントサイズは、`breakpoints.css` の同じしきい値で切り替えたカスタムプロパティを `var()` で参照する。画面幅の数値は `breakpoints.css` にまとめる。`prefers-color-scheme` などの環境設定には `@media` を使う。
+`body` 自身に適用するスタイルでは、`var()` と `--when-*-up` を使う。しきい値未満ではフラグが無効値になり、しきい値以上では空の値に変わる。レイアウトや文字サイズの値は、それぞれのスタイルファイルで定義する。
+
+```css
+.l-body {
+  --body-direction-lg: var(--when-lg-up) row;
+  flex-direction: var(--body-direction-lg, column);
+}
+```
+
+`lg` 未満では `column`、`lg` 以上では `row` が適用される。`prefers-color-scheme` などの環境設定には `@media` を使う。
 
 ## カラー
 

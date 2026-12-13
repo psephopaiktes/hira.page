@@ -1,5 +1,6 @@
 body {
-  font-size: var(--blog-body-font-size);
+  --blog-font-size-md: var(--when-md-up) 17px;
+  font-size: var(--blog-font-size-md, 15px);
 }
 
 h1 {

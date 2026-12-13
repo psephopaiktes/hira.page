@@ -39,6 +39,8 @@
 }
 
 body {
+  --body-font-size-md: var(--when-md-up) 16px;
+
   &:lang(ja) {
     font-family: var(--font-alibaba-jp), sans-serif;
   }
@@ -49,7 +51,7 @@ body {
   text-autospace: normal;
   line-height: 1.7;
   font-weight: 500;
-  font-size: var(--body-font-size);
+  font-size: var(--body-font-size-md, 14px);
   font-feature-settings: "pkna" 1;
   font-kerning: normal;
   letter-spacing: 0.02em;

@@ -1,10 +1,17 @@
 .l-body {
+  --body-padding-xs: var(--when-xs-up) 0 8px;
+  --body-padding-lg: var(--when-lg-up) 0;
+  --body-direction-lg: var(--when-lg-up) row;
+  --body-justify-lg: var(--when-lg-up) center;
+  --body-align-lg: var(--when-lg-up) normal;
+  --body-gap-lg: var(--when-lg-up) 2vw;
+
   display: flex;
-  padding: var(--body-layout-padding);
-  flex-direction: var(--body-layout-direction);
-  justify-content: var(--body-layout-justify);
-  align-items: var(--body-layout-align);
-  gap: var(--body-layout-gap);
+  padding: var(--body-padding-lg, var(--body-padding-xs, 0));
+  flex-direction: var(--body-direction-lg, column);
+  justify-content: var(--body-justify-lg, start);
+  align-items: var(--body-align-lg, center);
+  gap: var(--body-gap-lg, 0);
 }
 
 .l-nav {
