@@ -1,0 +1,287 @@
+---
+title: "2027年はもうSassいらない！ブレイクポイントも変数で管理する生CSS実践Tips集"
+description: "2026年、主要なモダンブラウザすべてでブレイクポイントをCSS変数として管理できるようになりました。関連する指定をまとめる、1色から派生色を作る、要素の幅でレイアウトを変えるなど、生CSSだけで保守しやすく書く実例を紹介します。"
+date: 2026-12-11
+draft: false
+tags: ["CSS", "Web"]
+cover: "./cover.png"
+---
+
+Firefoxが `container style queries` に対応したことで、新しいサイトを作るのに**Sass**やLessなどを入れる理由はかなり減りました。ネスト、色の計算、コンポーネント単位のレスポンシブ、CSSの上書き順まで、前はSCSSやJavaScriptに任せていた仕事のかなりの部分を、生CSSで書けるからです。
+
+この記事では、いまの生CSSで使える実践的な書き方をコード付きでまとめます。
+
+## 余談: AIに書かせるなら
+
+いきなり話がそれますが、どうせもう自分でフルにCSS書くことはないと思います。ただ生のCSSだけでどういったことができるのか、SassやTailwindのようなCSSの拡張技術を導入するかの判断軸は自分で理解してると良いかと思います。
+
+実際にAIに最新のCSSを書かせる時は、[modern-web-guidance](https://github.com/googlechrome/modern-web-guidance)のようなエージェントSKILLも併用しつつ、
+
+> CSS設計は hira.page/blog/only-native-css/ を参考にまずはシンプルに実装して。最初から無駄にLessとかは入れないで
+
+とか
+
+> hira.page/blog/only-native-css/ を参考にこのリポジトリからSassを廃止して
+
+のように使っていただければ幸いです。
+
+## CSS変数
+
+一応前提確認です。繰り返し使う値は、名前の先頭に `--` を付けて定義し、使うときは `var()` で呼び出します。
+
+```css
+:root {
+  --color-primary: #f30;
+  --sp-l: 64px;
+}
+
+a {
+  color: var(--color-primary);
+  margin-block: var(--sp-l) 0;
+}
+```
+
+`:root` に置いた変数はページ全体で使えます。特定のコンポーネントやテーマの中だけで定義した場合はその範囲でのみ利用でき、スコープを限定できます。値を上書きしたい場合は、その要素内で同じ変数を定義し直せばOKです。この「カスケードに乗って上書きできる」のが、Sassの変数との大きな違いです。
+
+[MDNのCSSカスタムプロパティの使い方](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties)
+
+### VS Codeなら拡張いれると便利
+
+CSS変数が増えてくると、変数名を覚えたり、定義元を探したりする方が面倒になってきます。
+
+[CSS Variable Autocomplete](https://marketplace.visualstudio.com/items?itemName=vunguyentuan.vscode-css-variables)を入れると、`--` を入力するだけでプロジェクト内のCSS変数が候補に出ます。色のプレビューや定義元へのジャンプにも対応していて、CSSだけでなくAstro、Vue、Svelteなどでも使えます。
+
+## CSSは役割ごとに分け、`@layer`で上書き順を決める
+
+生CSSだけで書くといっても、全部を1枚の巨大な `style.css` に詰め込む必要はありません。たとえばこのサイトでは、入口になる [global.css](https://github.com/psephopaiktes/hira.page/tree/main/src/styles) にファイルの読み込み順だけを書いています。
+
+```css
+@import "./reset.css"; /*ブラウザ標準スタイルのリセット*/
+@import "./breakpoints.css"; /*ブレークポイントの値*/
+@import "./foundation.css"; /*色や文字などサイト全体の土台*/
+@import "./layout.css"; /*ページ全体で使うレイアウトルール*/
+@import "./component.css"; /*複数箇所で共通利用するコンポーネント*/
+@import "./utility.css"; /*表示・非表示など単機能のユーティリティ*/
+```
+
+グローバルCSSにはサイト全体で共有するものだけを置くので、「この指定はどこに書くべきか」で迷いづらくなります。
+
+生CSSのままでも使えますが、複数ファイルの読み込みが発生する点はご注意。このサイトではAstroを使っているで、実際にはビルド時に1つのファイルになります。
+
+もしスタイルの記述順や詳細度に関係なく、スタイルのより詳細な優先度設計がしたい場合は<b>カスケードレイヤー</b>という仕組みを使えます。`@layer` 記法で、CSSを役割ごとに並べ、その順番をセレクタの詳細度より優先する仕組みです。
+
+```css
+@layer reset, base, components, utilities;
+
+@import "./reset.css" layer(reset);
+@import "./foundation.css" layer(base);
+@import "./component.css" layer(components);
+@import "./utility.css" layer(utilities);
+```
+
+詳しくは以下を。
+* [CSS のカスケードレイヤー `@layer` を使ってスタイルを階層化して管理する](https://azukiazusa.dev/blog/manage-styles-structurally-with-css-cascade-layer)
+* [MDNの@layer](https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@layer)
+
+## CSSネストで関連するルールを近くに置く
+
+CSSネストを使うと、ホバーやフォーカス、子要素のスタイルを同じルール内にまとめられます。
+
+```css
+.card {
+  padding: 1rem;
+
+  &:is(:hover, :focus-within) {
+    box-shadow: 0 0 0 2px var(--accent, #7047b6);
+  }
+
+  & h2 {
+    margin-block: 0;
+  }
+}
+```
+
+いまはとっくにこのまま `.css` に書けます。プリプロセッサが展開するのではなく、ブラウザがネストされたCSSをそのまま解釈します。
+
+ただし、SCSSの完全互換ではありません。`&__title` のようにクラス名を文字列として連結する書き方はできないので、そこは `.card__title` と書きます。検索しやすいですし、ネストが深くなりすぎるのも防げるので、個人的にはこの方が好きです。
+
+[MDNのCSSネストの解説](https://developer.mozilla.org/docs/Web/CSS/Guides/Nesting/Using)
+
+## ブレークポイントはスタイルクエリで1か所にまとめる
+
+生CSSでまだ困るのが、ブレークポイントを変数にできないことです。
+
+```css
+:root {
+  --breakpoint-lg: 1024px;
+}
+
+/* これは使えない */
+.global-nav {
+  /* スマホのスタイル */
+  @media (width >= var(--breakpoint-lg)) {
+    /* デスクトップのスタイル */
+  }
+}
+```
+
+ただし、**コンテナスタイルクエリ**という機能が全モダンブラウザでパーシャルサポートになったので、擬似的に同じ目的を実現することが可能になりました。
+
+```css
+:root {
+  --bp-lg: true;
+
+  @media (width < 1024px) {
+    --bp-lg: false;
+  }
+}
+
+body {
+  container-name: viewport;
+}
+
+.global-nav {
+  /* デスクトップのスタイル */
+  @container viewport style(--bp-lg: false) {
+    /* スマホのスタイル */
+  }
+}
+```
+
+この方法なら、具体的な幅を書くのは最初の `@media` だけです。各コンポーネントは `--bp-lg` の真偽値だけを見ればよくなります。
+
+細かい注意点として、Safariでは`:root`をクエリコンテナとして使えないため、`body` に `viewport` という名前を付けています。
+
+
+- 参考記事: [CSSのみでsassのmixnのようにメディアクエリを管理する - しぐれづき](https://shigurezuki.jp/articles/css-only-is-management-of-media-query/)
+- このブログの現在のbreakpoint.css: [GitHub](https://github.com/psephopaiktes/hira.page/blob/main/src/styles/breakpoints.css)
+- [MDNの@container](https://developer.mozilla.org/docs/Web/CSS/Guides/Containment/Container_size_and_style_queries)
+
+
+ちなみに、カードなど部品に割り当てられた幅でレイアウトを変えたい場合は、画面幅ではなく親要素の幅を見られる[サイズコンテナクエリ](https://developer.mozilla.org/docs/Web/CSS/Guides/Containment/Container_size_and_style_queries)が使えます。ページ全体は上の方法、部品内のレスポンシブはコンテナクエリ、と使い分けると便利です。
+
+## 相対色構文で、1色から派生色を作る
+
+相対色構文では、元の色から透明度、明るさ、鮮やかさなどを変えた派生色を作れます。
+
+### 透明度だけを変える
+
+CSS変数に入れた色は、そのまま透明度だけ変えられます。
+
+```css
+.card {
+  --color-primary: #0080de;
+
+  /* 100%のまま使う */
+  color: var(--accent);
+
+  /* 10%に変える */
+  background-color: rgb(from var(--accent) r g b / 10%);
+}
+```
+
+`rgb(from ...)` で `--accent` のRGB値を引き継ぎ、末尾の `/ 10%` で透明度を指定しています。元の色がHEXでも、RGB用の変数を別に用意する必要はありません。
+
+あまりメリットはないですが、一応以下のような書き方でも同様の結果になります。`color-mix`は複数の色を混ぜるための関数です。
+
+```css
+.card {
+  color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+```
+
+また、RGB値自体を定義しておく方法もあります。
+
+```css
+.card {
+  --rgb-primary: 0 128 222;
+  color: rgb(var(--rgb-primary) / .1);
+}
+```
+
+### 明るさや彩度を変える
+
+相対色構文で変えられるのは透明度だけではありません。`oklch()` カラーモデルを使えば、元の色相を保ったまま明るさや鮮やかさを調整できます。
+
+
+```css
+.button {
+  background-color: var(--accent);
+
+  &:is(:hover, :focus-visible) {
+    background-color: oklch(from var(--accent) calc(l + 0.08) calc(c + 0.03) h);
+  }
+}
+```
+
+この例では、明度 `l` を0.08上げ、彩度 `c` を0.03上げています。色相 `h` は元のままなので、自然に背景色が強調されます。
+
+参考: [CSSで最近よく使うOKLCHカラーについて理解を深めよう、異なる色でトーンを合わせたり、単色のシェードも簡単 | コリス](https://coliss.com/articles/build-websites/operation/design/about-oklch-color.html)
+
+たまにボタンのホバー色時に `opacity: 0.8` のように透明度を下げるデザインを見かけますが、強調目的なのに薄くなるのは直感に反しますし、安っぽくなりがちです。
+
+`filter: brightness()` でボタン自体を明るくする方法もありますが文字色まで変わってしまうので、`oklch()`で背景色のみ調整すると自然に変化をつけられます。
+
+- [MDNのカスタムプロパティ](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties)
+- [MDNの相対色構文](https://developer.mozilla.org/docs/Web/CSS/Guides/Colors/Using_relative_colors)
+- [MDNのoklch()](https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/oklch)
+
+
+## ライト・ダークモードそれぞれの色を1行にまとめる
+
+ライトモードとダークモードの色を同時に定義したいだけなら、メディアクエリを書かずに `light-dark()` でまとめられます。
+
+```css
+:root {
+  color-scheme: light dark;
+  --color-base: light-dark(#fff, #000);
+  --color-main: light-dark(#333, #fff);
+}
+
+body {
+  background: var(--color-base);
+  color: var(--color-main);
+}
+```
+
+`light-dark()` を使うには、先に `color-scheme: light dark` の指定が必要です。`color-scheme` はフォーム部品やスクロールバーなど、ブラウザが描画するUIにも影響する点には注意が必要です。
+
+ユーザーがライト・ダークを手動で切り替えられるようにしたい場合は、
+
+```css
+:root,
+[data-theme="light"] {
+  --color-base: #fff;
+  --color-main: #222;
+}
+
+[data-theme="dark"] {
+  --color-base: #222;
+  --color-main: #fff;
+}
+
+body {
+  background-color: var(--color-base);
+  color: var(--color-main);
+}
+```
+
+のように `data-theme` 属性をJavaScriptで切り替えます。`:root` もライト配色にしておけば、属性がない状態でも表示が崩れません。
+
+[MDNのlight-dark()](https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/light-dark)
+
+
+## まとめ：まず .css で始める
+
+以上、Sassでやってたことの置き換え事例紹介でした。ただしもちろんSassの価値がゼロになったわけではなく、
+
+
+- `@for` やマップから大量のユーティリティクラスを生成したい
+- mixinや関数を使って、同じルールを何度も展開したい
+- 既存のSCSS設計が安定して動いている
+- **古いブラウザまで**含めて同じ記法を使いたい
+- ビルド時にデザイントークンからCSSを生成したい
+
+こういうサイトなら、SassやPostCSSを使うメリットはまだあります。すでにうまく回っている構成を、生CSSにするためだけに壊す必要もありません。
+
+ただもう、小〜中規模の新規サイトなら、まず `.css` で始めて困る場面はかなり少ないと思います。
