@@ -18,28 +18,26 @@ const pathOuter = Squircle({
 });
 ---
 
-<body>
-  <div class="l-body">
-    <LocaleSuggest />
-    <Nav />
+<body class="l-body">
+  <LocaleSuggest />
+  <Nav />
 
-    <main class="l-main">
-      <slot />
-      <Footer />
-    </main>
+  <main class="l-main">
+    <slot />
+    <Footer />
+  </main>
 
-    <!-- for clip-path elm -->
-    <svg class="c-clip" width="0" height="0" viewBox="0 0 120 120">
-      <clipPath id="squircle" clipPathUnits="objectBoundingBox">
-        <path d={path} transform="scale(0.0083333333, 0.0083333333)"></path>
-      </clipPath>
-    </svg>
-    <svg class="c-clip" width="0" height="0" viewBox="0 0 120 120">
-      <clipPath id="squircleOuter" clipPathUnits="objectBoundingBox">
-        <path d={pathOuter} transform="scale(0.008, 0.008)"></path>
-      </clipPath>
-    </svg>
-  </div>
+  <!-- for clip-path elm -->
+  <svg class="c-clip" width="0" height="0" viewBox="0 0 120 120">
+    <clipPath id="squircle" clipPathUnits="objectBoundingBox">
+      <path d={path} transform="scale(0.0083333333, 0.0083333333)"></path>
+    </clipPath>
+  </svg>
+  <svg class="c-clip" width="0" height="0" viewBox="0 0 120 120">
+    <clipPath id="squircleOuter" clipPathUnits="objectBoundingBox">
+      <path d={pathOuter} transform="scale(0.008, 0.008)"></path>
+    </clipPath>
+  </svg>
 
   <!-- Google tag (gtag.js) -->
   <script

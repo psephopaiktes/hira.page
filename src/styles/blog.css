@@ -1,6 +1,8 @@
 body {
-  --blog-font-size-md: var(--when-md-up) 17px;
-  font-size: var(--blog-font-size-md, 15px);
+  font-size: 15px;
+  @container viewport style(--bp-md: true) {
+    font-size: 17px;
+  }
 }
 
 h1 {

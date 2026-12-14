@@ -13,7 +13,7 @@ Firefoxが `container style queries` に対応したことで、新しいサイ�
 
 ## 余談: AIに書かせるなら
 
-いきなり話がそれますが、どうせもう自分でフルにCSS書くことはないと思います。ただ生のCSSだけでどういったことができるのか、SassやTailwindのようなCSSの拡張技術を導入するかの判断軸は自分で理解してると良いかと思います。
+いきなり話がそれますが、もう自分でフルにCSS書くことはないと思います。ただ生のCSSだけでどういったことができるのか、SassやTailwindのようなCSSの拡張技術を導入するかの判断軸は自分で理解してると良いかと思います。
 
 実際にAIに最新のCSSを書かせる時は、[modern-web-guidance](https://github.com/googlechrome/modern-web-guidance)のようなエージェントSKILLも併用しつつ、
 
@@ -57,7 +57,7 @@ CSS変数が増えてくると、変数名を覚えたり、定義元を探し�
 
 ```css
 @import "./reset.css"; /*ブラウザ標準スタイルのリセット*/
-@import "./breakpoints.css"; /*ブレークポイントの値*/
+@import "./breakpoints.css"; /*ブレイクポイントの値*/
 @import "./foundation.css"; /*色や文字などサイト全体の土台*/
 @import "./layout.css"; /*ページ全体で使うレイアウトルール*/
 @import "./component.css"; /*複数箇所で共通利用するコンポーネント*/
@@ -66,18 +66,22 @@ CSS変数が増えてくると、変数名を覚えたり、定義元を探し�
 
 グローバルCSSにはサイト全体で共有するものだけを置くので、「この指定はどこに書くべきか」で迷いづらくなります。
 
-生CSSのままでも使えますが、複数ファイルの読み込みが発生する点はご注意。このサイトではAstroを使っているで、実際にはビルド時に1つのファイルになります。
+生CSSのままでも使えますが、複数ファイルの読み込みが発生する点はご注意。このサイトではAstroを使っているで、実際にはビルド時に適宜バンドルされます。
 
-もしスタイルの記述順や詳細度に関係なく、スタイルのより詳細な優先度設計がしたい場合は<b>カスケードレイヤー</b>という仕組みを使えます。`@layer` 記法で、CSSを役割ごとに並べ、その順番をセレクタの詳細度より優先する仕組みです。
+CSSの優先度を役割ごとに固定したい場合は、<b>カスケードレイヤー</b>を使えます。通常のスタイルでは、セレクタの詳細度より後ろに宣言したレイヤーが優先されます。
 
 ```css
-@layer reset, base, components, utilities;
+@layer reset, base, layout, components, utilities;
 
 @import "./reset.css" layer(reset);
+@import "./breakpoints.css" layer(base);
 @import "./foundation.css" layer(base);
+@import "./layout.css" layer(layout);
 @import "./component.css" layer(components);
 @import "./utility.css" layer(utilities);
 ```
+
+レイヤー外の通常CSSは全レイヤーより強いため、順番を管理したいファイルはすべてレイヤーに入れます。
 
 詳しくは以下を。
 * [CSS のカスケードレイヤー `@layer` を使ってスタイルを階層化して管理する](https://azukiazusa.dev/blog/manage-styles-structurally-with-css-cascade-layer)
@@ -107,9 +111,9 @@ CSSネストを使うと、ホバーやフォーカス、子要素のスタイ�
 
 [MDNのCSSネストの解説](https://developer.mozilla.org/docs/Web/CSS/Guides/Nesting/Using)
 
-## ブレークポイントはスタイルクエリで1か所にまとめる
+## ブレイクポイントはスタイルクエリで1か所にまとめる
 
-生CSSでまだ困るのが、ブレークポイントを変数にできないことです。
+生CSSでまだ困るのが、ブレイクポイントを変数にできないことです。
 
 ```css
 :root {
@@ -118,9 +122,9 @@ CSSネストを使うと、ホバーやフォーカス、子要素のスタイ�
 
 /* これは使えない */
 .global-nav {
-  /* スマホのスタイル */
-  @media (width >= var(--breakpoint-lg)) {
-    /* デスクトップのスタイル */
+  /* デスクトップのスタイル */
+  @media (width < var(--breakpoint-lg)) {
+    /* スマホのスタイル */
   }
 }
 ```
@@ -129,15 +133,12 @@ CSSネストを使うと、ホバーやフォーカス、子要素のスタイ�
 
 ```css
 :root {
+  container-name: viewport;
   --bp-lg: true;
 
   @media (width < 1024px) {
     --bp-lg: false;
   }
-}
-
-body {
-  container-name: viewport;
 }
 
 .global-nav {
@@ -150,9 +151,7 @@ body {
 
 この方法なら、具体的な幅を書くのは最初の `@media` だけです。各コンポーネントは `--bp-lg` の真偽値だけを見ればよくなります。
 
-細かい注意点として、Safariでは`:root`をクエリコンテナとして使えないため、`body` に `viewport` という名前を付けています。
-
-コンテナクエリが効くのはコンテナの子孫なので、`body` 自身のスタイルには使えません。このサイトでは、ページ全体のレイアウトを `body` の中に置いた `.l-body` に指定しています。`body` 自身の文字サイズは、同じしきい値で更新した変数を `var()` で参照して切り替えています。
+クエリ先をページ全体で共有するため、`:root` に `viewport` という名前を付けています。注意点として、コンテナクエリは**子孫要素にのみ効くため、`:root` 自身には使えません**。
 
 - 参考記事: [CSSのみでsassのmixnのようにメディアクエリを管理する - しぐれづき](https://shigurezuki.jp/articles/css-only-is-management-of-media-query/)
 - このブログの現在のbreakpoint.css: [GitHub](https://github.com/psephopaiktes/hira.page/blob/main/src/styles/breakpoints.css)
@@ -171,7 +170,7 @@ CSS変数に入れた色は、そのまま透明度だけ変えられます。
 
 ```css
 .card {
-  --color-primary: #0080de;
+  --accent: #0080de;
 
   /* 100%のまま使う */
   color: var(--accent);
@@ -215,7 +214,7 @@ CSS変数に入れた色は、そのまま透明度だけ変えられます。
 }
 ```
 
-この例では、明度 `l` を0.08上げ、彩度 `c` を0.03上げています。色相 `h` は元のままなので、自然に背景色が強調されます。
+この例では、明度 `l` を0.08上げ、クロマ `c` を0.03上げています。色相 `h` は元のままなので、自然に背景色が強調されます。
 
 参考: [CSSで最近よく使うOKLCHカラーについて理解を深めよう、異なる色でトーンを合わせたり、単色のシェードも簡単 | コリス](https://coliss.com/articles/build-websites/operation/design/about-oklch-color.html)
 
@@ -250,24 +249,18 @@ body {
 ユーザーがライト・ダークを手動で切り替えられるようにしたい場合は、
 
 ```css
-:root,
-[data-theme="light"] {
-  --color-base: #fff;
-  --color-main: #222;
-}
+:root {
+  &[data-theme="light"] {
+    color-scheme: light;
+  }
 
-[data-theme="dark"] {
-  --color-base: #222;
-  --color-main: #fff;
-}
-
-body {
-  background-color: var(--color-base);
-  color: var(--color-main);
+  &[data-theme="dark"] {
+    color-scheme: dark;
+  }
 }
 ```
 
-のように `data-theme` 属性をJavaScriptで切り替えます。`:root` もライト配色にしておけば、属性がない状態でも表示が崩れません。
+のように `data-theme` 属性をJavaScriptで切り替えます。`light-dark()` の色だけでなく、フォーム部品やスクロールバーも同じテーマになります。属性がなければOS設定に従います。
 
 [MDNのlight-dark()](https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/light-dark)
 

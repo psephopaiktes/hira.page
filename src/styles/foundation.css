@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;
   background: var(--color-theme);
   accent-color: var(--color-theme);
   color: rgb(from var(--color-main) r g b / 0.9);
@@ -23,6 +24,7 @@
     --color-caution: #ff531d;
   }
   &[data-theme="light"] {
+    color-scheme: light;
     --color-theme: #ffbb00;
     --color-label: #884400;
     --color-base: #fffcf6;
@@ -30,6 +32,7 @@
     --color-caution: #d82700;
   }
   &[data-theme="dark"] {
+    color-scheme: dark;
     --color-theme: #ffbb00;
     --color-label: #ffbb00;
     --color-base: #2a2824;
@@ -39,8 +42,6 @@
 }
 
 body {
-  --body-font-size-md: var(--when-md-up) 16px;
-
   &:lang(ja) {
     font-family: var(--font-alibaba-jp), sans-serif;
   }
@@ -51,7 +52,10 @@ body {
   text-autospace: normal;
   line-height: 1.7;
   font-weight: 500;
-  font-size: var(--body-font-size-md, 14px);
+  font-size: 14px;
+  @container viewport style(--bp-md: true) {
+    font-size: 16px;
+  }
   font-feature-settings: "pkna" 1;
   font-kerning: normal;
   letter-spacing: 0.02em;

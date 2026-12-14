@@ -1,4 +1,6 @@
 :root {
+  container-name: viewport;
+
   --bp-2xs: false;
   --bp-xs: false;
   --bp-sm: false;
@@ -6,9 +8,6 @@
   --bp-lg: false;
   --bp-xl: false;
   --bp-2xl: false;
-
-  /* Font-size switch for the viewport container itself. */
-  --when-md-up: initial;
 
   @media (width >= 360px) {
     --bp-2xs: true;
@@ -21,7 +20,6 @@
   }
   @media (width >= 768px) {
     --bp-md: true;
-    --when-md-up: ;
   }
   @media (width >= 1024px) {
     --bp-lg: true;
@@ -32,9 +30,4 @@
   @media (width >= 1536px) {
     --bp-2xl: true;
   }
-}
-
-/* Safari cannot use the document element as a query container. */
-body {
-  container-name: viewport;
 }
