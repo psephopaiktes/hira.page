@@ -1,0 +1,281 @@
+---
+title: "2027 年不再需要 Sass！连断点也能用变量管理的原生 CSS 实践技巧"
+description: "2026 年，所有主流现代浏览器终于都能将断点作为 CSS 变量来管理。本文将通过实例介绍如何只用原生 CSS 集中管理相关规则、从一种颜色生成衍生色，以及根据元素宽度切换布局，让样式更易维护。"
+date: 2026-12-14
+draft: false
+tags: ["CSS", "Web"]
+cover: "./cover.png"
+---
+
+随着 Firefox 支持 `container style queries`，在新网站中引入 **Sass**、Less 等工具的理由已经少了很多。嵌套、颜色计算、组件级响应式设计，乃至 CSS 的覆盖顺序——过去交给 SCSS 或 JavaScript 的许多工作，如今都能直接用原生 CSS 完成。
+
+本文将结合代码，整理目前原生 CSS 中实用的写法。
+
+## 题外话：让 AI 写 CSS 时
+
+虽然话题突然岔开了，但我想自己以后应该不会再从头到尾手写 CSS。不过，原生 CSS 本身能做到什么，以及是否需要引入 Sass、Tailwind 这类 CSS 扩展技术，最好还是由自己掌握判断标准。
+
+实际让 AI 编写现代 CSS 时，可以同时使用 [modern-web-guidance](https://github.com/googlechrome/modern-web-guidance) 这样的智能体技能，并给出类似下面的指示：
+
+> CSS 设计请参考 hira.page/blog/only-native-css/，先用简单的方式实现。不要一开始就加入不必要的 Less 等工具
+
+或者：
+
+> 参考 hira.page/blog/only-native-css/，从这个仓库中移除 Sass
+
+希望这些用法能对你有所帮助。
+
+## CSS 变量
+
+先简单确认一下基础。重复使用的值要在名称开头加上 `--` 来定义，使用时再通过 `var()` 调用。
+
+```css
+:root {
+  --color-primary: #f30;
+  --sp-l: 64px;
+}
+
+a {
+  color: var(--color-primary);
+  margin-block: var(--sp-l) 0;
+}
+```
+
+在 `:root` 中定义的变量可以在整个页面使用。如果只在某个组件或主题中定义，则只能在该范围内使用，从而限制其作用域。需要覆盖值时，只需在相应元素内重新定义同名变量即可。这种“能够参与层叠并被覆盖”的特性，正是它与 Sass 变量的一大区别。
+
+[MDN：使用 CSS 自定义属性](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties)
+
+### 使用 VS Code 时，安装扩展会更方便
+
+CSS 变量越来越多后，记住变量名、寻找定义位置反而会变得麻烦。
+
+安装 [CSS Variable Autocomplete](https://marketplace.visualstudio.com/items?itemName=vunguyentuan.vscode-css-variables) 后，只要输入 `--`，就会显示项目中的 CSS 变量候选项。它还支持颜色预览和跳转到定义位置，不仅能用于 CSS，也支持 Astro、Vue、Svelte 等。
+
+## 按职责拆分 CSS，并用 `@layer` 决定覆盖顺序
+
+只用原生 CSS，并不意味着必须把所有内容都塞进一个巨大的 `style.css`。例如本站只在作为入口的 [global.css](https://github.com/psephopaiktes/hira.page/tree/main/src/styles) 中写明文件的加载顺序。
+
+```css
+@import "./reset.css"; /*ブラウザ標準スタイルのリセット*/
+@import "./breakpoints.css"; /*ブレイクポイントの値*/
+@import "./foundation.css"; /*色や文字などサイト全体の土台*/
+@import "./layout.css"; /*ページ全体で使うレイアウトルール*/
+@import "./component.css"; /*複数箇所で共通利用するコンポーネント*/
+@import "./utility.css"; /*表示・非表示など単機能のユーティリティ*/
+```
+
+全局 CSS 中只放置整个网站共享的内容，因此更容易判断“这条规则应该写在哪里”。
+
+这种拆分方式也能直接用于原生 CSS，但需要注意浏览器会读取多个文件。本站使用 Astro，因此实际会在构建时进行适当打包。
+
+如果希望按职责固定 CSS 的优先级，可以使用<b>层叠层</b>。在普通样式中，比起选择器的特异性，后声明的层优先级更高。
+
+```css
+@layer reset, base, layout, components, utilities;
+
+@import "./reset.css" layer(reset);
+@import "./breakpoints.css" layer(base);
+@import "./foundation.css" layer(base);
+@import "./layout.css" layer(layout);
+@import "./component.css" layer(components);
+@import "./utility.css" layer(utilities);
+```
+
+层外的普通 CSS 比所有层内样式都更强，因此需要管理顺序的文件应全部放入层中。
+
+详细内容请参考：
+* [使用 CSS 层叠层 `@layer` 对样式进行分层管理](https://azukiazusa.dev/blog/manage-styles-structurally-with-css-cascade-layer)
+* [MDN：@layer](https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@layer)
+
+## 用 CSS 嵌套把相关规则放在一起
+
+CSS 嵌套可以把悬停、聚焦和子元素的样式写在同一条规则中。
+
+```css
+.card {
+  padding: 1rem;
+
+  &:is(:hover, :focus-within) {
+    box-shadow: 0 0 0 2px var(--accent, #7047b6);
+  }
+
+  & h2 {
+    margin-block: 0;
+  }
+}
+```
+
+如今早已可以把这段代码直接写进 `.css`。它不是由预处理器展开，而是由浏览器直接解析嵌套的 CSS。
+
+不过，它并不完全兼容 SCSS。不能像 `&__title` 这样通过拼接字符串生成类名，这里需要写成 `.card__title`。这样更容易搜索，也能防止嵌套过深，我个人更喜欢这种方式。
+
+[MDN：使用 CSS 嵌套](https://developer.mozilla.org/docs/Web/CSS/Guides/Nesting/Using)
+
+## 用样式查询集中管理断点
+
+原生 CSS 仍有一个不便之处：断点不能直接使用变量。
+
+```css
+:root {
+  --breakpoint-lg: 1024px;
+}
+
+/* これは使えない */
+.global-nav {
+  /* デスクトップのスタイル */
+  @media (width < var(--breakpoint-lg)) {
+    /* スマホのスタイル */
+  }
+}
+```
+
+不过，**容器样式查询**已经在所有现代浏览器中获得部分支持，因此可以用它实现近似的效果。
+
+```css
+:root {
+  container-name: viewport;
+  --bp-lg: true;
+
+  @media (width < 1024px) {
+    --bp-lg: false;
+  }
+}
+
+.global-nav {
+  /* デスクトップのスタイル */
+  @container viewport style(--bp-lg: false) {
+    /* スマホのスタイル */
+  }
+}
+```
+
+使用这种方式，只有最初的 `@media` 需要写具体宽度。每个组件只需读取 `--bp-lg` 的布尔值即可。
+
+为了让整个页面共享查询目标，这里为 `:root` 指定了 `viewport` 这个名称。需要注意，容器查询**只对后代元素生效，因此不能用于 `:root` 自身**。
+
+- 参考文章：[只用 CSS 像 Sass mixin 一样管理媒体查询](https://shigurezuki.jp/articles/css-only-is-management-of-media-query/)
+- 本博客目前的 breakpoint.css：[GitHub](https://github.com/psephopaiktes/hira.page/blob/main/src/styles/breakpoints.css)
+- [MDN：@container](https://developer.mozilla.org/docs/Web/CSS/Guides/Containment/Container_size_and_style_queries)
+
+
+另外，如果想根据卡片等组件实际分配到的宽度来改变布局，可以使用能够根据父元素宽度进行判断的[尺寸容器查询](https://developer.mozilla.org/docs/Web/CSS/Guides/Containment/Container_size_and_style_queries)。页面整体使用上面的方法，组件内部的响应式设计使用容器查询，按场景分别使用会更方便。
+
+## 用相对颜色语法从一种颜色生成衍生色
+
+相对颜色语法可以基于原始颜色生成调整过透明度、亮度或鲜艳度的衍生色。
+
+### 只改变透明度
+
+保存在 CSS 变量中的颜色，可以直接只调整透明度。
+
+```css
+.card {
+  --accent: #0080de;
+
+  /* 100%のまま使う */
+  color: var(--accent);
+
+  /* 10%に変える */
+  background-color: rgb(from var(--accent) r g b / 10%);
+}
+```
+
+`rgb(from ...)` 会继承 `--accent` 的 RGB 值，并通过末尾的 `/ 10%` 指定透明度。即使原始颜色是 HEX，也不必另行准备 RGB 变量。
+
+虽然优点不算明显，但下面这种写法也能得到相同结果。`color-mix` 是用于混合多种颜色的函数。
+
+```css
+.card {
+  color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+```
+
+也可以预先定义 RGB 值本身。
+
+```css
+.card {
+  --rgb-primary: 0 128 222;
+  color: rgb(var(--rgb-primary) / .1);
+}
+```
+
+### 改变亮度或饱和度
+
+相对颜色语法能改变的不只有透明度。使用 `oklch()` 色彩模型，可以在保持原始色相的同时调整亮度和鲜艳度。
+
+
+```css
+.button {
+  background-color: var(--accent);
+
+  &:is(:hover, :focus-visible) {
+    background-color: oklch(from var(--accent) calc(l + 0.08) calc(c + 0.03) h);
+  }
+}
+```
+
+这个示例把明度 `l` 提高 0.08，把色度 `c` 提高 0.03。色相 `h` 保持不变，因此可以自然地强调背景色。
+
+参考：[深入了解 CSS 中近来常用的 OKLCH 颜色：轻松统一不同颜色的色调并创建单色阴影 | コリス](https://coliss.com/articles/build-websites/operation/design/about-oklch-color.html)
+
+有时会看到按钮在悬停时使用 `opacity: 0.8` 降低透明度，但明明是为了强调却让颜色变淡，并不直观，也容易显得廉价。
+
+也可以用 `filter: brightness()` 提高整个按钮的亮度，但它会连文字颜色一起改变。使用 `oklch()` 只调整背景色，可以得到更自然的变化。
+
+- [MDN：自定义属性](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties)
+- [MDN：相对颜色语法](https://developer.mozilla.org/docs/Web/CSS/Guides/Colors/Using_relative_colors)
+- [MDN：oklch()](https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/oklch)
+
+
+## 用一行同时定义浅色和深色模式的颜色
+
+如果只想同时定义浅色和深色模式的颜色，可以用 `light-dark()` 集中写在一起，不必再写媒体查询。
+
+```css
+:root {
+  color-scheme: light dark;
+  --color-base: light-dark(#fff, #000);
+  --color-main: light-dark(#333, #fff);
+}
+
+body {
+  background: var(--color-base);
+  color: var(--color-main);
+}
+```
+
+使用 `light-dark()` 前，需要先指定 `color-scheme: light dark`。还需注意，`color-scheme` 也会影响表单控件、滚动条等由浏览器绘制的 UI。
+
+如果希望用户手动切换浅色和深色模式，可以这样写：
+
+```css
+:root {
+  &[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  &[data-theme="dark"] {
+    color-scheme: dark;
+  }
+}
+```
+
+再通过 JavaScript 切换 `data-theme` 属性。这样不只是 `light-dark()` 的颜色，表单控件和滚动条也会使用相同主题。没有该属性时则遵循操作系统设置。
+
+[MDN：light-dark()](https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/light-dark)
+
+
+## 总结：先从 .css 开始
+
+以上是用原生 CSS 替代以往 Sass 用法的实例。当然，这并不意味着 Sass 已经毫无价值：
+
+
+- 想通过 `@for` 或 map 生成大量工具类
+- 想用 mixin 或函数多次展开相同规则
+- 现有的 SCSS 设计已经稳定运行
+- 希望**包括旧版浏览器在内**都使用相同语法
+- 想在构建时根据设计令牌生成 CSS
+
+对于这类网站，使用 Sass 或 PostCSS 仍然有好处。已经运作良好的结构，也没必要仅仅为了改成原生 CSS 而破坏它。
+
+不过，对于新建的小型到中型网站来说，先从 `.css` 开始，真正遇到困难的场景已经很少了。

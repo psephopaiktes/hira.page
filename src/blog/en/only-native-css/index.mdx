@@ -1,0 +1,281 @@
+---
+title: "You Don't Need Sass in 2027: Practical Native CSS Tips, Including Breakpoints as Variables"
+description: "In 2026, every major modern browser gained support for managing breakpoints as CSS variables. Here are practical examples of maintainable native CSS, from keeping related rules together and deriving colors from a single value to changing layouts based on element width."
+date: 2026-12-14
+draft: false
+tags: ["CSS", "Web"]
+cover: "./cover.png"
+---
+
+Now that Firefox supports `container style queries`, there are far fewer reasons to add **Sass**, Less, or a similar tool when building a new site. Native CSS can now handle much of the work we used to leave to SCSS or JavaScript, including nesting, color calculations, component-level responsive design, and control over CSS override order.
+
+This article covers practical patterns for writing modern native CSS, with code examples.
+
+## An aside: when using AI to write CSS
+
+I don't expect to write every line of CSS myself anymore. Still, it helps to understand what native CSS can do so you can decide whether a project actually needs a CSS tool such as Sass or Tailwind.
+
+When asking AI to write modern CSS, you can combine it with an agent skill such as [modern-web-guidance](https://github.com/googlechrome/modern-web-guidance) and use prompts like:
+
+> Use hira.page/blog/only-native-css/ as a reference and start with a simple CSS architecture. Don't add unnecessary tools such as Less from the outset.
+
+or:
+
+> Use hira.page/blog/only-native-css/ as a reference and remove Sass from this repository.
+
+Feel free to use the article that way.
+
+## CSS variables
+
+First, a quick refresher. Define values you want to reuse with a name beginning in `--`, then retrieve them with `var()`.
+
+```css
+:root {
+  --color-primary: #f30;
+  --sp-l: 64px;
+}
+
+a {
+  color: var(--color-primary);
+  margin-block: var(--sp-l) 0;
+}
+```
+
+Variables defined on `:root` are available across the entire page. If you define one only within a particular component or theme, its scope is limited to that area. To override a value, simply redefine the same variable on the relevant element. This ability to participate in the cascade and be overridden is a major difference from Sass variables.
+
+[Using CSS custom properties on MDN](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties)
+
+### A VS Code extension makes them easier to use
+
+As the number of CSS variables grows, remembering their names and finding where they are defined becomes a chore.
+
+With [CSS Variable Autocomplete](https://marketplace.visualstudio.com/items?itemName=vunguyentuan.vscode-css-variables), typing `--` brings up suggestions for CSS variables in your project. It also provides color previews and navigation to definitions, and works with Astro, Vue, Svelte, and more—not only CSS files.
+
+## Split CSS by responsibility and control override order with `@layer`
+
+Writing only native CSS does not mean cramming everything into one enormous `style.css`. On this site, for example, the entry point [global.css](https://github.com/psephopaiktes/hira.page/tree/main/src/styles) contains only the file loading order.
+
+```css
+@import "./reset.css"; /*ブラウザ標準スタイルのリセット*/
+@import "./breakpoints.css"; /*ブレイクポイントの値*/
+@import "./foundation.css"; /*色や文字などサイト全体の土台*/
+@import "./layout.css"; /*ページ全体で使うレイアウトルール*/
+@import "./component.css"; /*複数箇所で共通利用するコンポーネント*/
+@import "./utility.css"; /*表示・非表示など単機能のユーティリティ*/
+```
+
+Keeping only site-wide rules in global CSS also makes it easier to decide where each declaration belongs.
+
+You can do this with native CSS alone, but be aware that it requires loading multiple files. This site uses Astro, so the files are bundled as appropriate at build time.
+
+If you want a predictable override order for each category of styles, use <b>cascade layers</b>. For normal declarations, a later layer takes precedence over an earlier one, regardless of selector specificity.
+
+```css
+@layer reset, base, layout, components, utilities;
+
+@import "./reset.css" layer(reset);
+@import "./breakpoints.css" layer(base);
+@import "./foundation.css" layer(base);
+@import "./layout.css" layer(layout);
+@import "./component.css" layer(components);
+@import "./utility.css" layer(utilities);
+```
+
+Unlayered normal styles take precedence over all layered styles, so put every file whose order you want to manage into a layer.
+
+For more details, see:
+* [Structuring and managing styles with CSS cascade layers (`@layer`)](https://azukiazusa.dev/blog/manage-styles-structurally-with-css-cascade-layer)
+* [@layer on MDN](https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@layer)
+
+## Keep related rules together with CSS nesting
+
+CSS nesting lets you keep hover, focus, and child-element styles in the same rule.
+
+```css
+.card {
+  padding: 1rem;
+
+  &:is(:hover, :focus-within) {
+    box-shadow: 0 0 0 2px var(--accent, #7047b6);
+  }
+
+  & h2 {
+    margin-block: 0;
+  }
+}
+```
+
+You have long been able to write this directly in a `.css` file. The browser interprets the nested CSS itself rather than relying on a preprocessor to expand it.
+
+It is not fully compatible with SCSS, however. You cannot concatenate class names as strings with syntax such as `&__title`, so write `.card__title` instead. I actually prefer this because it is easier to search for and discourages overly deep nesting.
+
+[Using CSS nesting on MDN](https://developer.mozilla.org/docs/Web/CSS/Guides/Nesting/Using)
+
+## Keep breakpoints in one place with style queries
+
+One remaining problem with native CSS is that breakpoints cannot be stored in variables.
+
+```css
+:root {
+  --breakpoint-lg: 1024px;
+}
+
+/* これは使えない */
+.global-nav {
+  /* デスクトップのスタイル */
+  @media (width < var(--breakpoint-lg)) {
+    /* スマホのスタイル */
+  }
+}
+```
+
+However, now that every modern browser has partial support for **container style queries**, we can achieve essentially the same goal.
+
+```css
+:root {
+  container-name: viewport;
+  --bp-lg: true;
+
+  @media (width < 1024px) {
+    --bp-lg: false;
+  }
+}
+
+.global-nav {
+  /* デスクトップのスタイル */
+  @container viewport style(--bp-lg: false) {
+    /* スマホのスタイル */
+  }
+}
+```
+
+With this approach, the specific width value appears only in the initial `@media` rule. Each component only needs to check whether `--bp-lg` is true or false.
+
+To share the query target across the page, `:root` is given the name `viewport`. One important limitation is that container queries **only apply to descendants, so they cannot be used on `:root` itself**.
+
+- [Reference: Managing media queries like Sass mixins with CSS alone (Japanese)](https://shigurezuki.jp/articles/css-only-is-management-of-media-query/)
+- [This blog's current breakpoint.css on GitHub](https://github.com/psephopaiktes/hira.page/blob/main/src/styles/breakpoints.css)
+- [@container on MDN](https://developer.mozilla.org/docs/Web/CSS/Guides/Containment/Container_size_and_style_queries)
+
+
+For cards and other components whose layout should change based on the space assigned to them, you can use [size container queries](https://developer.mozilla.org/docs/Web/CSS/Guides/Containment/Container_size_and_style_queries) to check the parent element's width instead of the viewport width. A useful division of responsibilities is to use the approach above for the whole page and container queries for responsive behavior within components.
+
+## Derive colors from a single value with relative color syntax
+
+Relative color syntax lets you create derived colors by changing the alpha, lightness, chroma, and other channels of an original color.
+
+### Change only the alpha value
+
+You can change the alpha value of a color stored in a CSS variable without altering its other channels.
+
+```css
+.card {
+  --accent: #0080de;
+
+  /* 100%のまま使う */
+  color: var(--accent);
+
+  /* 10%に変える */
+  background-color: rgb(from var(--accent) r g b / 10%);
+}
+```
+
+`rgb(from ...)` inherits the RGB channels from `--accent`, while the trailing `/ 10%` sets the alpha value. Even when the original color is in HEX notation, you do not need a separate variable for its RGB channels.
+
+There is not much benefit here, but the following syntax produces the same result. `color-mix` is a function for mixing multiple colors.
+
+```css
+.card {
+  color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+```
+
+You can also define the RGB channels themselves.
+
+```css
+.card {
+  --rgb-primary: 0 128 222;
+  color: rgb(var(--rgb-primary) / .1);
+}
+```
+
+### Change lightness and chroma
+
+Alpha is not the only channel relative color syntax can change. With the `oklch()` color model, you can adjust lightness and chroma while preserving the original hue.
+
+
+```css
+.button {
+  background-color: var(--accent);
+
+  &:is(:hover, :focus-visible) {
+    background-color: oklch(from var(--accent) calc(l + 0.08) calc(c + 0.03) h);
+  }
+}
+```
+
+This example increases lightness `l` by 0.08 and chroma `c` by 0.03. Because hue `h` stays unchanged, the background color is emphasized naturally.
+
+Reference: [A closer look at the OKLCH colors now commonly used in CSS, including matching tones across different colors and easily creating single-color shades (Japanese)](https://coliss.com/articles/build-websites/operation/design/about-oklch-color.html)
+
+You sometimes see button hover styles that lower the opacity with something like `opacity: 0.8`, but making a color fainter when the goal is emphasis feels counterintuitive and tends to look cheap.
+
+You can brighten the whole button with `filter: brightness()`, but that also changes the text color. Adjusting only the background with `oklch()` produces a more natural variation.
+
+- [Custom properties on MDN](https://developer.mozilla.org/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties)
+- [Relative color syntax on MDN](https://developer.mozilla.org/docs/Web/CSS/Guides/Colors/Using_relative_colors)
+- [oklch() on MDN](https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/oklch)
+
+
+## Put light- and dark-mode colors in one line
+
+If you simply want to define light- and dark-mode colors together, `light-dark()` lets you do it without a media query.
+
+```css
+:root {
+  color-scheme: light dark;
+  --color-base: light-dark(#fff, #000);
+  --color-main: light-dark(#333, #fff);
+}
+
+body {
+  background: var(--color-base);
+  color: var(--color-main);
+}
+```
+
+Before using `light-dark()`, you must set `color-scheme: light dark`. Be aware that `color-scheme` also affects browser-rendered UI such as form controls and scrollbars.
+
+To let users switch manually between light and dark themes, use JavaScript to toggle a `data-theme` attribute like this:
+
+```css
+:root {
+  &[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  &[data-theme="dark"] {
+    color-scheme: dark;
+  }
+}
+```
+
+This switches not only the colors from `light-dark()` but also form controls and scrollbars to the same theme. When the attribute is absent, the page follows the operating system setting.
+
+[light-dark() on MDN](https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/light-dark)
+
+
+## Conclusion: start with .css
+
+These are examples of replacing tasks previously handled by Sass. Of course, that does not mean Sass has no value left.
+
+
+- You want to generate large numbers of utility classes with `@for` or maps
+- You want to expand the same rules repeatedly with mixins or functions
+- Your existing SCSS architecture is stable and working well
+- You need the same syntax to work in **older browsers**
+- You want to generate CSS from design tokens at build time
+
+In those cases, Sass or PostCSS still offer advantages. There is no need to break a setup that already works well solely to replace it with native CSS.
+
+For a new small- to medium-sized site, however, I think there are now very few cases where starting with a plain `.css` file will cause trouble.
