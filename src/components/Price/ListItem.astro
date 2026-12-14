@@ -66,10 +66,10 @@ const totalPrice = Object.values(price).reduce((acc, price) => acc + price, 0);
     grid-template-columns: auto auto;
     align-items: center;
     justify-content: center;
-    @media (width < 1280px) {
+    @container viewport style(--bp-xl: false) {
       gap: 24px;
     }
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       margin-block-start: 48px;
       grid-template-areas: "left" "right";
       grid-template-columns: 100%;
@@ -81,7 +81,7 @@ const totalPrice = Object.values(price).reduce((acc, price) => acc + price, 0);
       .playerContiner {
         grid-area: left;
         transform: rotateX(4deg) rotateY(12deg);
-        @media (width < 1024px) {
+        @container viewport style(--bp-lg: false) {
           transform: none;
           grid-area: auto;
         }
@@ -89,7 +89,7 @@ const totalPrice = Object.values(price).reduce((acc, price) => acc + price, 0);
       .meta {
         grid-area: right;
         text-align: left;
-        @media (width < 1024px) {
+        @container viewport style(--bp-lg: false) {
           text-align: left;
           grid-area: auto;
         }
@@ -99,7 +99,7 @@ const totalPrice = Object.values(price).reduce((acc, price) => acc + price, 0);
       .playerContiner {
         grid-area: right;
         transform: rotateX(4deg) rotateY(-12deg);
-        @media (width < 1024px) {
+        @container viewport style(--bp-lg: false) {
           transform: none;
           grid-area: auto;
         }
@@ -107,7 +107,7 @@ const totalPrice = Object.values(price).reduce((acc, price) => acc + price, 0);
       .meta {
         grid-area: left;
         text-align: right;
-        @media (width < 1024px) {
+        @container viewport style(--bp-lg: false) {
           text-align: left;
           grid-area: auto;
         }
@@ -122,7 +122,7 @@ const totalPrice = Object.values(price).reduce((acc, price) => acc + price, 0);
     max-width: 400px;
     padding: 32px;
     background-color: #fff;
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       max-width: 320px;
     }
   }
@@ -138,7 +138,7 @@ const totalPrice = Object.values(price).reduce((acc, price) => acc + price, 0);
       width: auto;
       margin-block-start: 20px;
       text-align: left;
-      @media (width < 1024px) {
+      @container viewport style(--bp-lg: false) {
         width: 100%;
       }
 
@@ -147,7 +147,7 @@ const totalPrice = Object.values(price).reduce((acc, price) => acc + price, 0);
       }
       td:first-child {
         padding-inline-end: 24px;
-        @media (width < 1024px) {
+        @container viewport style(--bp-lg: false) {
           width: 100%;
         }
       }

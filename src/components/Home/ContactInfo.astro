@@ -53,7 +53,7 @@ const t = useTranslations(locale);
   ul {
     display: flex;
     gap: 16px;
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       flex-direction: column;
       gap: 0;
     }

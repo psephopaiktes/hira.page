@@ -63,7 +63,7 @@ import AoSleepImage from "@/assets/ao-sleep.webp";
     object-fit: cover;
     object-position: right;
     border-radius: 24px 24px 0 0;
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       border-radius: 0;
       object-position: 80% center;
     }
@@ -71,7 +71,7 @@ import AoSleepImage from "@/assets/ao-sleep.webp";
   h2 {
     z-index: 1;
     margin-block: auto;
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       display: grid;
       place-items: center;
       text-align: center;
@@ -79,7 +79,7 @@ import AoSleepImage from "@/assets/ao-sleep.webp";
     dotlottie-player {
       width: 160px;
       aspect-ratio: 4;
-      @media (width < 1024px) {
+      @container viewport style(--bp-lg: false) {
         width: 120px;
       }
     }

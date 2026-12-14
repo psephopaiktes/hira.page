@@ -24,10 +24,10 @@ const worksCollection = await loadCollection(
     margin-block-start: 16px;
     display: flex;
     gap: 8px;
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       flex-wrap: wrap;
     }
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       flex-wrap: nowrap;
       width: 100vw;
       margin-inline: -24px;
@@ -41,21 +41,21 @@ const worksCollection = await loadCollection(
   li {
     filter: var(--filter-shadow);
     width: calc((100% - 16px) / 3);
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       width: calc(50% - 4px);
     }
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       width: 240px;
       flex-shrink: 0;
       scroll-snap-align: start;
     }
     /* 要素の数を調整 */
-    @media (width >= 480px) {
+    @container viewport style(--bp-xs: true) {
       &:nth-child(n + 5) {
         display: none;
       }
     }
-    @media (width >= 1024px) {
+    @container viewport style(--bp-lg: true) {
       &:nth-child(n + 4) {
         display: none;
       }

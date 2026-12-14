@@ -2,14 +2,14 @@
   display: flex;
   justify-content: center;
   gap: 2vw;
-  @media (width < 1024px) {
+  @container viewport style(--bp-lg: false) {
     padding: 0 8px;
     justify-content: start;
     align-items: center;
     flex-direction: column;
     gap: 0;
   }
-  @media (width < 480px) {
+  @container viewport style(--bp-xs: false) {
     padding: 0;
   }
 }
@@ -20,13 +20,13 @@
   position: sticky;
   top: 0;
   z-index: 0;
-  @media (width < 1536px) {
+  @container viewport style(--bp-2xl: false) {
     width: 240px;
   }
-  @media (width < 1280px) {
+  @container viewport style(--bp-xl: false) {
     width: 200px;
   }
-  @media (width < 1024px) {
+  @container viewport style(--bp-lg: false) {
     width: min(100%, 640px);
     height: auto;
   }
@@ -35,26 +35,26 @@
 .l-main {
   width: 1200px;
   z-index: 1;
-  @media (width < 1536px) {
+  @container viewport style(--bp-2xl: false) {
     width: 960px;
   }
-  @media (width < 1280px) {
+  @container viewport style(--bp-xl: false) {
     width: 800px;
   }
-  @media (width < 1024px) {
+  @container viewport style(--bp-lg: false) {
     width: min(100%, 640px);
   }
 }
 
 .l-content {
   margin-inline: 64px;
-  @media (width < 1280px) {
+  @container viewport style(--bp-xl: false) {
     margin-inline: 56px;
   }
-  @media (width < 1024px) {
+  @container viewport style(--bp-lg: false) {
     margin-inline: 48px;
   }
-  @media (width < 640px) {
+  @container viewport style(--bp-sm: false) {
     margin-inline: 24px;
   }
 }

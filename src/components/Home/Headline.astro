@@ -24,7 +24,7 @@ const { label, href } = Astro.props;
     position: relative; /* for z-index */
     margin-block-start: 64px;
     color: var(--color-label);
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       margin-block-start: 48px;
       font-size: 20px;
     }

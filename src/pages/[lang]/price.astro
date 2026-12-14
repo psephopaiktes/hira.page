@@ -303,7 +303,7 @@ export const getStaticPaths = () => getLocaleParams(import.meta.url);
 
   .contactBtn {
     margin: 96px auto 0;
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       margin-block-start: 64px;
     }
   }

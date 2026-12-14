@@ -64,7 +64,7 @@ const currentLocale = Astro.currentLocale as Lang;
     color: var(--color-base);
     border-radius: 8px;
     z-index: 9999;
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       top: auto;
       bottom: 12px;
     }

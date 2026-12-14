@@ -16,13 +16,13 @@ const { label, class: className, href } = Astro.props;
     line-height: 1.2;
     letter-spacing: 0.05em;
     color: var(--color-label);
-    @media (width < 1280px) {
+    @container viewport style(--bp-xl: false) {
       margin-block-start: 56px;
     }
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       margin-block-start: 48px;
     }
-    @media (width < 640px) {
+    @container viewport style(--bp-sm: false) {
       margin-block-start: 16px;
     }
 

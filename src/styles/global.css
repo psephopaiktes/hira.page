@@ -1,4 +1,5 @@
 @import "./reset.css";
+@import "./breakpoints.css";
 @import "./foundation.css";
 @import "./layout.css";
 @import "./component.css";

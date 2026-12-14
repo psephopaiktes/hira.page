@@ -52,13 +52,13 @@ const [id, data] = [post.id, post.data];
     aspect-ratio: 1;
     background: #cccccc33;
 
-    @media (width >= 480px) {
+    @container viewport style(--bp-xs: true) {
       &:hover .cover {
         opacity: 0.1;
         filter: blur(4px);
       }
     }
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       background: none;
     }
   }
@@ -72,7 +72,7 @@ const [id, data] = [post.id, post.data];
     place-items: center;
     text-align: center;
     font-size: 12px;
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       padding: 101% 5% 5%;
       gap: 2px;
     }
@@ -83,14 +83,14 @@ const [id, data] = [post.id, post.data];
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         font-size: 1.1em;
       }
     }
     time {
       opacity: 0.6;
       line-height: 1;
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         display: none;
       }
     }
@@ -100,7 +100,7 @@ const [id, data] = [post.id, post.data];
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         display: none;
       }
     }

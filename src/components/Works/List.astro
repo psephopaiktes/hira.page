@@ -26,17 +26,17 @@ const { posts } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       gap: 4px;
     }
   }
   li {
     filter: var(--filter-shadow);
     width: calc((100% - 32px) / 3);
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       width: calc(50% - 8px);
     }
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       width: calc(50% - 2px);
     }
   }

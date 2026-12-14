@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;
   background: var(--color-theme);
   accent-color: var(--color-theme);
   color: rgb(from var(--color-main) r g b / 0.9);
@@ -23,6 +24,7 @@
     --color-caution: #ff531d;
   }
   &[data-theme="light"] {
+    color-scheme: light;
     --color-theme: #ffbb00;
     --color-label: #884400;
     --color-base: #fffcf6;
@@ -30,6 +32,7 @@
     --color-caution: #d82700;
   }
   &[data-theme="dark"] {
+    color-scheme: dark;
     --color-theme: #ffbb00;
     --color-label: #ffbb00;
     --color-base: #2a2824;
@@ -49,13 +52,13 @@ body {
   text-autospace: normal;
   line-height: 1.7;
   font-weight: 500;
-  font-size: 16px;
+  font-size: 14px;
+  @container viewport style(--bp-md: true) {
+    font-size: 16px;
+  }
   font-feature-settings: "pkna" 1;
   font-kerning: normal;
   letter-spacing: 0.02em;
-  @media (width < 768px) {
-    font-size: 14px;
-  }
 }
 
 /* Grain Noise */
@@ -74,7 +77,7 @@ body::before {
   background-image:
     radial-gradient(160vw 120vh at center -20vh, #ff660000 20%, #ff6600cc 100%),
     url("data:image/svg+xml,%3Csvg%20viewBox='0%200%201200%201200'%20xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter%20id='noiseFilter'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.6'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  @media (width < 1024px) {
+  @container viewport style(--bp-lg: false) {
     display: none;
   }
 }

@@ -12,27 +12,27 @@
 
 .u-showPc,
 .u-hideTabSp {
-  @media (width < 1024px) {
+  @container viewport style(--bp-lg: false) {
     display: none !important;
   }
 }
 
 .u-showPcTab,
 .u-hideSp {
-  @media (width < 480px) {
+  @container viewport style(--bp-xs: false) {
     display: none !important;
   }
 }
 
 .u-showTabSp,
 .u-hidePc {
-  @media (width >= 1024px) {
+  @container viewport style(--bp-lg: true) {
     display: none !important;
   }
 }
 .u-showSp,
 .u-hidePcTab {
-  @media (width >= 480px) {
+  @container viewport style(--bp-xs: true) {
     display: none !important;
   }
 }

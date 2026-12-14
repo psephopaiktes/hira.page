@@ -119,7 +119,7 @@ const currentTag = Astro.params.tag;
     gap: 24px;
     grid-template-areas: "grid1 grid2" "grid3 grid3";
     align-items: end;
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       grid-template-areas: "grid1" "grid2" "grid3";
     }
     .grid1 {
@@ -139,7 +139,7 @@ const currentTag = Astro.params.tag;
     align-items: center;
     gap: 4px;
     color: rgb(from var(--color-main) r g b / 0.7);
-    @media (width < 480px) {
+    @container viewport style(--bp-xs: false) {
       justify-content: start;
     }
   }

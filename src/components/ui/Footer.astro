@@ -82,7 +82,7 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
     color: var(--color-label);
     position: sticky;
     top: 100vh;
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       margin-block-start: 64px;
     }
     small {
@@ -111,10 +111,10 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
   .sns {
     display: flex;
     gap: 32px;
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       gap: 24px;
     }
-    @media (width < 360px) {
+    @container viewport style(--bp-2xs: false) {
       gap: 16px;
     }
   }
@@ -123,10 +123,10 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
     display: flex;
     gap: 8px;
     margin-block-start: 32px;
-    @media (width < 1024px) {
+    @container viewport style(--bp-lg: false) {
       margin-block-start: 24px;
     }
-    @media (width < 360px) {
+    @container viewport style(--bp-2xs: false) {
       margin-block-start: 16px;
       gap: 8px;
     }
@@ -205,7 +205,7 @@ const snsList = ["X", "note", "GitHub", "Instagram", "Pinterest"];
 
     &.show {
       bottom: 24px;
-      @media (width < 480px) {
+      @container viewport style(--bp-xs: false) {
         bottom: calc(16px + env(safe-area-inset-bottom));
       }
     }
